@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: yiwei-taiwan-1895
+    runtime: static
+    buildCommand: echo "static site, no build needed"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=300
