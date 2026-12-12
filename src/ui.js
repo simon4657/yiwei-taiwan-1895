@@ -96,7 +96,18 @@ function renderBar(){
   $('#chips').innerHTML=`<span class="chip">銀 <b>${F.gold}</b> <small style="color:var(--ink3)">+${income(p).g}</small></span><span class="chip">糧 <b>${F.food}</b></span><span class="chip">兵 <b>${kilo(totalTroops(p))}</b></span><span class="chip">地 <b>${regsOf(p).length}</b></span>${p==='abo'?`<span class="chip" title="以交易換得的火藥、鐵器，每點提高戰力0.2%，每回合消耗2">彈藥 <b>${G.f.abo.arms||0}</b></span>`:''}${G.flags.jpReturnAt&&!G.flags.jpReturned?`<span class="chip" style="background:var(--seal);color:#fbf3e0;border-color:#7d221c" title="日本本國大軍將自沿海兩路登陸">日本反攻 <b>${Math.max(0,G.flags.jpReturnAt-G.turn)?'剩'+(G.flags.jpReturnAt-G.turn)+'回合':'本回合'}</b></span>`:''}<span class="chip">將 <b>${Object.keys(G.g).filter(id=>G.g[id].st==='act'&&G.g[id].f===p).length}</b></span>`;
 }
 function renderLog(){ $('#log').innerHTML=G.log.slice(-80).reverse().map(l=>`<div class="lg ${l.c}"><i>${dateStr(l.t).main.replace(/^\d+年 ?/,m=>m)}</i>${esc(l.s)}</div>`).join(''); }
-function render(){ renderBar(); renderNodes($('#map'),true); renderPanel(); renderLog(); }
+const isMob=()=>window.matchMedia('(max-width:860px)').matches;
+let lastSel=undefined;
+function renderSheet(){ const side=$('#side'); if(!side) return;
+  const p=G.player, t=UI.mode?(UI.mode==='attack'?'出陣：請點選目標':'移動：請點選目的地'):UI.sel?`${seal(G.r[UI.sel].o)} ${RG[UI.sel].n}<small style="font-size:12px;color:var(--ink3);margin-left:4px">兵${kilo(G.r[UI.sel].t)}</small>`:`${seal(p)} ${FACT[p].n}・勢力概況`;
+  $('#sheetT').innerHTML=t;
+  if(UI.sel!==lastSel||UI.modeChanged){ UI.sheetOpen=!!(UI.sel||UI.mode); lastSel=UI.sel; UI.modeChanged=false; $('#panel').scrollTop=0; }
+  side.classList.toggle('min',!UI.sheetOpen); $('#sheetTog').textContent=UI.sheetOpen?'▾':'▴';
+  $('#sheetX').style.display=(UI.sel||UI.mode)?'':'none'; }
+function render(){ renderBar(); renderNodes($('#map'),true); renderPanel(); renderLog(); renderSheet(); }
+$('#sheetHead').addEventListener('click',e=>{ if(e.target.closest('#sheetX')) return; UI.sheetOpen=!UI.sheetOpen; renderSheet(); });
+$('#sheetX').addEventListener('click',()=>{ if(UI.mode){UI.mode=null;UI.tg=[];} UI.sel=null; UI.sheetOpen=false; render(); });
+$('#bLog').onclick=()=>modal(`<h2 class="brush">戰報與紀事</h2><div style="font-size:14px">${G.log.slice(-120).reverse().map(l=>`<div class="lg ${l.c}"><i>${dateStr(l.t).main}</i>${esc(l.s)}</div>`).join('')}</div>`);
 function meter(v,c){return `<div class="meter"><i style="width:${clamp(v,0,100)}%;background:${c||'var(--ink2)'}"></i></div>`;}
 const loyTxt=id=>{const v=gLoy(id);return `<span style="color:${v<40?'var(--seal)':v<60?'#8a6a1a':'var(--mil)'};font-weight:600">忠${v}</span>`;};
 const stTxt=(id,k)=>{const v=stat(id,k),b=GD[id][k];return v>b?`<b style="color:#7a4a00">${v}</b>`:String(v);};
@@ -132,21 +143,22 @@ function renderPanel(){
   if(fr.length) h+=`<h4 class="sub brush">在野人物<small style="font-size:12px;color:var(--ink3)">（登用不佔內政，每地每回合一次）</small></h4><div class="glist">${fr.map(i=>genRow(i,G.g[i].cap?'・被俘':'・在野')+(mine?`<button class="btn" data-recruit="${i}" ${R.ra?'disabled':''} style="min-height:34px;margin:2px 0 6px">${R.ra?'本回合已嘗試登用':'登用 '+esc(GD[i].n)}</button>`:'')).join('')}</div>`;
   if(mine){
     const ks=['dev','rec','pac','fort'];if(p==='gen')ks.push('trade');if(p==='jp')ks.push('reinf');if(p==='abo')ks.unshift('hunt','barter');
-    h+=`<h4 class="sub brush">內政（每地每回合一項）</h4><div class="cmds">${ks.map(k=>{const w=cmdAvail(id,k);const pv=k==='hunt'?(h=>`糧約${h.fd}`)(huntPreview(id)):k==='barter'?(b=>`銀約${b.g}`)(barterPreview(id)):null;
+    h+=`<div id="cmdBlock"><h4 class="sub brush">內政（每地每回合一項）</h4><div class="cmds">${ks.map(k=>{const w=cmdAvail(id,k);const pv=k==='hunt'?(h=>`糧約${h.fd}`)(huntPreview(id)):k==='barter'?(b=>`銀約${b.g}`)(barterPreview(id)):null;
       return `<button class="btn" data-cmd="${k}" ${w?`disabled title="${esc(w)}"`:''}>${CMDS[k].n}<small>${w&&w!=='本回合已下達內政'?esc(w):pv||(cmdCost(p,k)?'銀'+cmdCost(p,k):'免費')}</small></button>`;}).join('')}</div>
     ${p==='abo'?(()=>{const b=barterPreview(id);return b.parts.length?`<p class="hint">交易對象：${b.parts.map(x=>`${RG[x.n].n}（${FACT[x.o].n}${atWar('abo',x.o)?'・交戰中僅能私下交易':''}${x.o==='jp'&&G.flags.aiyong&&rel('abo','jp')<30?'・隘勇線封鎖':''}）`).join('、')}。交易比狩獵獲利多，並可換得火藥、鐵器提升戰力。</p>`:'<p class="hint">四周都是部落，沒有可交易的平地，只能狩獵。</p>';})():''}
     <h4 class="sub brush">軍事</h4><div class="cmds"><button class="btn mil" id="cAtk" ${R.ma||R.t<100?'disabled':''}>出陣<small>攻擊相鄰</small></button><button class="btn" id="cMove" ${R.ma||!ADJ[id].some(n=>G.r[n].o===p)?'disabled':''}>移動<small>調兵遣將</small></button></div>
-    ${R.ia&&R.ma?'<p class="hint">本地本回合已行動（新占領或剛有部隊進駐的地區，需等下回合整頓後才能下令）。</p>':R.ia?'<p class="hint">本地本回合已下達內政。</p>':R.ma?'<p class="hint">本地本回合已行軍或剛有部隊移入。</p>':''}`;
+    ${R.ia&&R.ma?'<p class="hint">本地本回合已行動（新占領或剛有部隊進駐的地區，需等下回合整頓後才能下令）。</p>':R.ia?'<p class="hint">本地本回合已下達內政。</p>':R.ma?'<p class="hint">本地本回合已行軍或剛有部隊移入。</p>':''}</div>`;
   } else {
     h+=`<p class="hint">與${FACT[o].n}的關係：${rel(p,o)}（${atWar(p,o)?'交戰中':G.truce[pk(p,o)]>G.turn?'停戰中':'未交戰'}）</p>`;
     if(p==='gen'&&!RR.fr) h+=`<button class="btn" id="cEntrust">請託治理（銀${R.pop*6}）</button><p class="hint">士紳專屬：與我方相鄰、對方關係達50時，可出資接手地方治理。</p>`;
   }
   P.innerHTML=h;
+  if(isMob()){ const cb=P.querySelector('#cmdBlock'),st=P.querySelector('.stats'); if(cb&&st){ P.insertBefore(cb,st); cb.querySelector('h4').style.marginTop='2px'; } }
   P.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{const m=doCmd(id,b.dataset.cmd);toast(`${RR.n}：${CMDS[b.dataset.cmd].n}，${m}`);render();});
   P.querySelectorAll('[data-recruit]').forEach(b=>b.onclick=()=>{const r=recruitGen(id,b.dataset.recruit);toast(r.m);render();});
   P.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>showGen(b.dataset.gen,null));
-  if($('#cAtk'))$('#cAtk').onclick=()=>{UI.mode='attack';UI.from=id;UI.tg=neighbors(id,p).filter(n=>G.r[n].o!==p&&(!isSea(id,n)||p==='jp'||SEA[id+'|'+n]));render();};
-  if($('#cMove'))$('#cMove').onclick=()=>{UI.mode='move';UI.from=id;UI.tg=ADJ[id].filter(n=>G.r[n].o===p);render();};
+  if($('#cAtk'))$('#cAtk').onclick=()=>{UI.mode='attack';UI.from=id;UI.modeChanged=true;if(isMob())setTimeout(()=>{UI.sheetOpen=false;renderSheet();},0);UI.tg=neighbors(id,p).filter(n=>G.r[n].o!==p&&(!isSea(id,n)||p==='jp'||SEA[id+'|'+n]));render();};
+  if($('#cMove'))$('#cMove').onclick=()=>{UI.mode='move';UI.from=id;UI.modeChanged=true;if(isMob())setTimeout(()=>{UI.sheetOpen=false;renderSheet();},0);UI.tg=ADJ[id].filter(n=>G.r[n].o===p);render();};
   if($('#cEntrust'))$('#cEntrust').onclick=()=>{const r=entrust(id,'gen');toast(r.m);render();};
 }
 let genBack=null;

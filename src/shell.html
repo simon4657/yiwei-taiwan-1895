@@ -94,7 +94,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .lg{padding:2px 0;border-bottom:1px dotted var(--paper3)}
 .lg i{font-style:normal;color:var(--ink3);margin-right:6px;font-size:12px}
 .lg.war{color:#7a2a20}.lg.ai{color:var(--ink3);font-size:12.5px}.lg.big{color:var(--seal);font-weight:600}.lg.gen{color:#3a4f6a}.lg.bad{color:#8a4b00}
-@media(max-width:860px){#game{height:auto;min-height:100vh}.main{grid-template-columns:1fr}.mapbox{height:auto}#map{min-height:0;height:auto}.side{display:block;border-left:0;border-top:2px solid var(--ink2)}#panel{overflow:visible}#logbox{max-height:260px}}
+.mob-only,#sheetHead{display:none}
+@media(max-width:860px){
+ #game{display:block!important;height:auto;min-height:100vh}
+ .bar{position:sticky;top:0;z-index:40;gap:6px;padding:6px 10px}
+ .bar .who{font-size:16px}.bar .date b{font-size:16px}.bar .date span{font-size:11.5px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.chip{font-size:13px;padding:2px 8px}
+ .bar .sp{display:none}
+ .bar .tools{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.bar .tools .btn{flex:none;min-height:38px;padding:3px 10px}
+ .mob-only{display:inline-block}
+ .bar .tools .btn.pri{order:-1}
+ .main{display:block}
+ .mapbox{height:auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+ #map{min-height:0;height:auto}
+ .side{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:52vh;border-left:0;border-top:2px solid var(--ink2);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(40,25,10,.28);transition:transform .25s ease;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+ .side.min{transform:translateY(calc(100% - 54px - env(safe-area-inset-bottom)))}
+ #sheetHead{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 14px;min-height:54px;border-bottom:1px solid var(--line);cursor:pointer;flex:none;position:relative}
+ #sheetHead::before{content:"";position:absolute;top:5px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:var(--line)}
+ #sheetHead .t{font-size:17px;flex:1;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #sheetHead button{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:4px;font-size:16px}
+ #panel{overflow:auto;flex:1 1 auto;padding-top:8px}
+ #panel .rh>.seal,#panel .rh h2{display:none}
+ #logbox{display:none}
+}
 </style>
 <section id="game">
   <header class="bar">
@@ -103,13 +125,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="chips" id="chips"></div>
     <div class="sp"></div>
     <div class="tools">
-      <button class="btn" id="bSkill">特技</button><button class="btn" id="bItem">寶物</button><button class="btn" id="bGens">人物</button><button class="btn" id="bDip">外交</button><button class="btn" id="bHist">年表</button><button class="btn" id="bSave">存檔</button><button class="btn" id="bHelp">說明</button>
+      <button class="btn mob-only" id="bLog">紀事</button><button class="btn" id="bSkill">特技</button><button class="btn" id="bItem">寶物</button><button class="btn" id="bGens">人物</button><button class="btn" id="bDip">外交</button><button class="btn" id="bHist">年表</button><button class="btn" id="bSave">存檔</button><button class="btn" id="bHelp">說明</button>
       <button class="btn pri" id="bEnd">結束回合 ▸</button>
     </div>
   </header>
   <div class="main">
     <div class="mapbox"><svg id="map" viewBox="0 0 1080 1440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="臺灣全圖"></svg></div>
-    <aside class="side"><div id="panel"></div><div id="logbox"><h4 class="brush">戰報與紀事</h4><div id="log"></div></div></aside>
+    <aside class="side min" id="side"><div id="sheetHead"><span class="t brush" id="sheetT"></span><button id="sheetTog" aria-label="展開或收合">▴</button><button id="sheetX" aria-label="關閉">✕</button></div><div id="panel"></div><div id="logbox"><h4 class="brush">戰報與紀事</h4><div id="log"></div></div></aside>
   </div>
 </section>
 
