@@ -1,11 +1,19 @@
 // ===== 戰術戰棋 =====
 const BW=14,BH=9;
-const TT={P:{n:'平地',c:1,d:0},F:{n:'竹林',c:2,d:0.25},H:{n:'丘陵',c:2,d:0.2},M:{n:'山',c:3,d:0.4},R:{n:'河',c:3,d:-0.1},T:{n:'村庄',c:1,d:0.15},W:{n:'城牆',c:3,d:0.5},S:{n:'海',c:99,d:0},X:{n:'焚毀村庄',c:1,d:0.05}};
-const HGT={M:2,H:1,W:1};
+const TT={P:{n:'平地',c:1,d:0},F:{n:'竹林',c:2,d:0.25},H:{n:'丘陵',c:2,d:0.2},M:{n:'山',c:3,d:0.4},R:{n:'河',c:3,d:-0.1},T:{n:'村庄',c:1,d:0.15},W:{n:'城牆',c:3,d:0.5},S:{n:'海',c:99,d:0},X:{n:'焚毀村庄',c:1,d:0.05},
+  D:{n:'稻田',c:2,d:-0.05},B:{n:'橋',c:1,d:0},G:{n:'城門',c:2,d:0.35},C:{n:'砲台',c:2,d:0.45},A:{n:'沙灘',c:2,d:-0.1},Z:{n:'絕壁',c:99,d:0},O:{n:'埤塘',c:99,d:0}};
+const HGT={M:2,H:1,W:1,C:1};
+// 地形特性說明（顯示於提示與側欄）
+const TFX={F:'被射擊時傷害-25%（掩蔽）',R:'在河中作戰攻擊-20%；雨天移動+1',D:'泥濘，雨天移動+1',A:'站在沙灘上攻擊-15%（立足未穩）',B:'唯一渡河處，兵家必爭',
+  C:'守方在此射擊+25%；砲兵在此射擊+25%；高度1',G:'守方享城防加成',W:'守方享城防加成；高度1',T:'每回合回復兵力5%，重創後焚毀',H:'高度1',M:'高度2',Z:'無法通行',O:'無法通行',S:'無法通行'};
+const WX={晴:{d:'視野良好，無特殊影響'},雨:{d:'射擊傷害-30%（日軍新式步槍-15%）；河、稻田移動+1'},霧:{d:'射程-1；義勇與獵戰隊近戰+20%（伏擊）'}};
+function pickWeather(rid){ const R=seedRand(rid+'wx'+G.turn),p=dateParts(G.turn),m=p.m||(2+p.s*3),v=R(),wet=m>=5&&m<=9;
+  if(v<(wet?0.32:0.14)) return '雨'; if(v<(wet?0.44:0.32)) return '霧'; return '晴'; }
 const UT={jp:{n:'步兵',mv:3,rg:2,at:1.25,df:1.1},jpA:{n:'砲兵',mv:2,rg:3,at:1.35,df:0.8},rep:{n:'勇營',mv:3,rg:2,at:0.85,df:0.9},repB:{n:'黑旗軍',mv:3,rg:2,at:1.15,df:1.05},
   mil:{n:'義勇',mv:4,rg:1,at:1.05,df:0.85},abo:{n:'獵戰隊',mv:4,rg:2,at:1.0,df:0.95},gen:{n:'團練',mv:3,rg:1,at:0.7,df:0.8}};
 function seedRand(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
 function genBoard(rid){
+  if(typeof BF!=='undefined'&&BF[rid]) return BF[rid].rows.map(r=>r.split(''));
   const ter=RG[rid].ter,R=seedRand(rid+G.turn),b=[];
   const pr={plain:{P:.68,F:.12,T:.1,H:.1},hill:{P:.32,H:.34,F:.24,T:.1},mtn:{P:.22,M:.2,F:.36,H:.22},city:{P:.55,T:.25,F:.12,H:.08},coast:{P:.62,F:.12,T:.14,H:.12}}[ter];
   for(let y=0;y<BH;y++){b.push([]);for(let x=0;x<BW;x++){let v=R(),k='P';for(const [t,p] of Object.entries(pr)){if(v<p){k=t;break;}v-=p;}b[y].push(k);}}
@@ -16,33 +24,47 @@ function genBoard(rid){
 }
 function utype(f,ids){ if(f==='jp')return ids&&ids.length&&GD[ids[0]].sk==='砲術'?'jpA':'jp'; if(f==='rep')return ids&&ids.length&&GD[ids[0]].sk==='黑旗'?'repB':'rep'; return f; }
 function mkUnits(side,f,troops,ids,col,board,grp,rows,maxU){
-  const us=[];let list=ids.slice(0,maxU||4);
-  if(!list.length){const n=Math.min(maxU||3,Math.max(1,Math.ceil(troops/1500)));for(let i=0;i<n;i++)us.push({g:null,tr:troops/n});}
-  else{const tot=list.reduce((s,id)=>s+stat(id,'L'),0);list.forEach(id=>us.push({g:id,tr:troops*stat(id,'L')/tot}));}
+  // 部隊數依兵力而定：約每600人一隊，主力4–8隊、援軍2–3隊；有武將者各領一隊（最多4位）
+  const cap=maxU||8,lo=cap<=4?2:4,n=Math.max(lo,Math.min(cap,Math.round(troops/600)));
+  const list=ids.slice(0,Math.min(4,n)),us=[];
+  const wG=list.map(id=>1+stat(id,'L')/100),wN=n-list.length,tot=wG.reduce((a,b)=>a+b,0)+wN;
+  list.forEach((id,i)=>us.push({g:id,tr:troops*wG[i]/tot})); for(let i=0;i<wN;i++)us.push({g:null,tr:troops/tot});
   rows=rows||[4,2,6,1,7,3,5,0,8];
-  return us.map((u,i)=>{let x=col,y=rows.shift();if(y==null)y=i%BH;while(board[y][x]==='S'||board[y][x]==='W')x+=side==='A'?1:-1;
+  return us.map((u,i)=>{let y=rows.shift(),x=col;if(y==null){y=(i*2+1)%BH;x=col+(side==='A'?1:-1);}let g=0;while((TT[board[y][x]].c>=99||board[y][x]==='W'||board[y][x]==='G')&&g++<13)x+=side==='A'?1:-1; x=Math.max(0,Math.min(BW-1,x));
     const k=utype(f,u.g?[u.g]:[]);return {id:side+(grp==null?'m':grp)+i,side,f,g:u.g,k,tr:Math.round(u.tr),max:Math.round(u.tr),x,y,mv:0,at:0,done:false,grp:grp==null?'m':grp,ai:f!==G.player};});
 }
 function cellMul(u,cell){ let a=1,d=1;
   if(u.f==='abo'&&'FHM'.includes(cell)){a=1.4;d=1.5;} if(u.f==='mil'&&'FH'.includes(cell))a=1.3;
   if(u.f==='jp'&&cell==='M')a=0.8; return {a,d}; }
-function moveCost(u,cell){ if(cell==='S')return 99; let c=TT[cell].c; if(u.f==='abo'&&(cell==='F'||cell==='H'))c=1; if(u.f==='abo'&&cell==='M')c=2; if(u.f==='mil'&&cell==='F')c=1; return c; }
+function moveCost(u,cell,B){ let c=TT[cell].c; if(c>=99) return 99; if(B&&B.wx==='雨'&&(cell==='R'||cell==='D'))c+=1; if(u.f==='abo'&&(cell==='F'||cell==='H'))c=1; if(u.f==='abo'&&cell==='M')c=2; if(u.f==='mil'&&cell==='F')c=1; return c; }
 function ldMul(u){ if(!u.g)return 0.85; return 0.7+(stat(u.g,'L')*0.5+stat(u.g,'W')*0.5)/150; }
 // 城防：守方在城牆格、防區（第11列以後）內的額外防禦
 function fortMul(B,u){ if(u.side!=='D'||!B.fort) return 1; const c=B.b[u.y][u.x],k=u.f==='rep'?1.3:1;
-  if(c==='W') return 1+B.fort/150*k; if(u.x>=11) return 1+B.fort/300*k; return 1; }
+  if(c==='W'||c==='G'||c==='C') return 1+B.fort/150*k; if(u.x>=(B.zc||11)) return 1+B.fort/300*k; return 1; }
 // 高地：由高處攻擊低處傷害提高，仰攻則降低
 function hgtMul(A,T,B){ const d=(HGT[B.b[A.y][A.x]]||0)-(HGT[B.b[T.y][T.x]]||0); return d>0?1+0.15*d:d<0?0.88:1; }
-function rgOf(u,B){ const r=UT[u.k].rg; return r>=2&&HGT[B.b[u.y][u.x]]?r+1:r; }
+function rgOf(u,B){ let r=UT[u.k].rg; if(r>=2&&HGT[B.b[u.y][u.x]]) r++; if(B.wx==='霧'&&r>=2) r--; return r; }
 function calcDmg(A,T,B,ranged){
   const ca=cellMul(A,B.b[A.y][A.x]),ct=cellMul(T,B.b[T.y][T.x]),ua=UT[A.k],ut=UT[T.k];
   let d=A.tr*0.11*ua.at*ldMul(A)*ca.a*hgtMul(A,T,B)*(A.boost||1)*buffOf(B,A.side,'atk')*rnd(0.85,1.15)/(ut.df*ct.d*(1+TT[B.b[T.y][T.x]].d)*fortMul(B,T)*buffOf(B,T.side,'def'));
-  if(ranged)d*=A.f==='jp'?0.9:0.75; return Math.max(1,Math.round(Math.min(d,T.tr)));
+  if(ranged)d*=A.f==='jp'?0.9:0.75; d*=terMul(A,T,B,ranged); return Math.max(1,Math.round(Math.min(d,T.tr)));
 }
+function terMul(A,T,B,ranged){ const ca=B.b[A.y][A.x],ct=B.b[T.y][T.x]; let m=1;
+  if(ranged&&ct==='F') m*=0.75; if(ca==='R') m*=0.8; if(ca==='A') m*=0.85;
+  if(ranged&&ca==='C'&&(A.side==='D'||A.k==='jpA')) m*=1.25;
+  if(B.wx==='雨'&&ranged) m*=A.f==='jp'?0.85:0.7;
+  if(B.wx==='霧'&&!ranged&&(A.f==='mil'||A.f==='abo')) m*=1.2;
+  if(B.key&&B.keyHeld&&A.side==='A') m*=1.1;
+  return m; }
+// 要地：攻方連續兩回合佔領即守軍潰散
+function keyTile(b){ const f=k=>{for(let x=BW-1;x>=0;x--)for(let y=0;y<BH;y++)if(b[y][x]===k)return [x,y];return null;};
+  return f('C')||f('G')||(()=>{let best=null;for(let x=BW-1;x>=7&&!best;x--)for(const y of [4,3,5,2,6])if(b[y][x]==='T'){best=[x,y];break;}return best;})()||[11,4]; }
+function keyCheck(B){ if(!B.key) return null; const [x,y]=B.key,u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y);
+  if(u&&u.side==='A'){ B.keyHeld=(B.keyHeld||0)+1; return B.keyHeld>=2?'fall':'held'; } B.keyHeld=0; return null; }
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function reach(B,u){ const best={},q=[[u.x,u.y,0]];best[u.x+','+u.y]=0;const mv=UT[u.k].mv;
   while(q.length){const [x,y,c]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=BW||ny>=BH)return;
-    const nc=c+moveCost(u,B.b[ny][nx]);if(nc>mv)return;if(B.u.some(o=>o.tr>0&&o!==u&&o.x===nx&&o.y===ny&&o.side!==u.side))return;
+    const nc=c+moveCost(u,B.b[ny][nx],B);if(nc>mv)return;if(B.u.some(o=>o.tr>0&&o!==u&&o.x===nx&&o.y===ny&&o.side!==u.side))return;
     const k=nx+','+ny;if(best[k]==null||nc<best[k]){best[k]=nc;q.push([nx,ny,nc]);}});}
   return Object.keys(best).map(k=>k.split(',').map(Number)).filter(([x,y])=>!B.u.some(o=>o.tr>0&&o!==u&&o.x===x&&o.y===y));
 }
@@ -98,7 +120,7 @@ function aiStep(B,u){ // 回傳動作描述
   const near=Math.min(...foes.map(f=>dist(f,u)));
   if(u.side==='D'&&B.hold&&near>5) return {stay:1};
   const cells=reach(B,u);let best=null,bs=1e9;
-  cells.forEach(([x,y])=>{const dmin=Math.min(...foes.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)));const inR=dmin<=UT[u.k].rg?-3:0;const s=dmin+inR-TT[B.b[y][x]].d*3+(u.side==='D'&&B.b[y][x]==='W'?-2:0);if(s<bs){bs=s;best=[x,y];}});
+  cells.forEach(([x,y])=>{const dmin=Math.min(...foes.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)));const inR=dmin<=UT[u.k].rg?-3:0;const s=dmin+inR-TT[B.b[y][x]].d*3+(u.side==='D'&&'WGC'.includes(B.b[y][x])?-2:0)+(B.key&&x===B.key[0]&&y===B.key[1]?(u.side==='A'?-4:-3):0)+(B.b[y][x]==='A'||B.b[y][x]==='R'?1:0);if(s<bs){bs=s;best=[x,y];}});
   return {move:best};
 }
 function battleResult(B,attWin){

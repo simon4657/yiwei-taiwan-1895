@@ -214,6 +214,38 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #board{display:grid;grid-template-columns:repeat(14,var(--cs));grid-template-rows:repeat(9,var(--cs));--cs:clamp(30px,min(5.6vw,8.4vh),60px);border:3px solid var(--ink2);box-shadow:0 0 0 5px var(--paper)}
 .cell{position:relative;border:1px solid rgba(60,40,20,.12);display:grid;place-items:center;font-family:"LXGW WenKai TC",serif;font-size:calc(var(--cs)*.32);color:rgba(60,40,20,.28);user-select:none}
 .cell.P{background:#e9dcb6}.cell.F{background:#c9cf9e}.cell.H{background:#d9c38f}.cell.M{background:#b9a47c}.cell.R{background:#b8c9c0}.cell.T{background:#e3cfa3}.cell.W{background:#8d7a5e;color:rgba(255,255,255,.35)}.cell.S{background:#a9bcb6}
+
+.cell.D{background:#cfd9a8}.cell.B{background:#b59a72}.cell.G{background:#9a6a4e;color:rgba(255,255,255,.4)}.cell.C{background:#a88d64;color:rgba(255,255,255,.4)}.cell.A{background:#eadcae}.cell.Z{background:#7d776c;color:rgba(255,255,255,.35)}.cell.O{background:#a9c2c4}
+#board.photo{background-size:100% 100%;background-repeat:no-repeat;background-origin:border-box}
+#board.photo .cell{background:transparent!important;background-image:none!important;border-color:rgba(30,20,10,.16)}
+#board.photo .cell .tl{display:none}
+#board.photo .cell.mv{box-shadow:inset 0 0 0 999px rgba(40,90,170,.32)}
+#board.photo .cell.tg{box-shadow:inset 0 0 0 999px rgba(181,53,43,.42)}
+#board.photo .cell.X::after,.cell.X::after{content:"";position:absolute;inset:6%;border-radius:30%;background:radial-gradient(circle at 40% 45%,rgba(20,14,10,.85),rgba(60,30,15,.55) 55%,transparent 75%);pointer-events:none}
+.cell.scorch::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(25,18,12,.7),rgba(60,40,20,.25) 60%,transparent 72%);pointer-events:none}
+.cell.key{outline:2px solid rgba(179,38,30,.55);outline-offset:-3px}
+.kflag{position:absolute;right:6%;top:4%;width:30%;height:42%;pointer-events:none;background:linear-gradient(#3b2a1a,#3b2a1a) 0 0/2px 100% no-repeat}
+.kflag::after{content:"";position:absolute;left:2px;top:0;width:85%;height:55%;background:#b3261e;clip-path:polygon(0 0,100% 20%,70% 50%,100% 80%,0 100%);animation:flag 1.2s ease-in-out infinite alternate}
+@keyframes flag{to{transform:skewY(-8deg) scaleX(.9)}}
+.cell.aim{box-shadow:inset 0 0 0 999px rgba(179,38,30,.28)!important}
+.unit.charge{box-shadow:0 0 0 3px #c0392b,0 0 12px 4px rgba(192,57,43,.7);animation:pulse .8s ease-in-out infinite alternate}
+.unit.b-atk{box-shadow:0 0 0 2px #ffb347,0 0 10px 3px rgba(255,140,40,.65)}
+.unit.b-def{box-shadow:0 0 0 2px #e8c44a,0 0 0 5px rgba(232,196,74,.35)}
+@keyframes pulse{to{transform:scale(1.08)}}
+.cutin{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none;overflow:hidden}
+.cutin .ci-band{position:absolute;left:-10%;right:-10%;top:38%;height:24%;background:linear-gradient(90deg,transparent,var(--fc) 18%,var(--fc) 82%,transparent);opacity:.9;transform:skewY(-4deg);animation:band .45s cubic-bezier(.2,.8,.2,1)}
+.cutin .ci-t{position:relative;font-size:clamp(28px,6vw,60px);color:#fbf3e0;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.5);letter-spacing:.15em;animation:cin .5s cubic-bezier(.2,.8,.2,1)}
+.cutin .ci-s{position:absolute;top:58%;color:#fbf3e0;font-size:clamp(13px,1.8vw,18px);letter-spacing:.2em;animation:cin .6s ease}
+.cutin .ci-seal{position:absolute;left:18%;top:35%;width:clamp(36px,6vw,64px);aspect-ratio:1;border:3px solid #fbf3e0;color:#fbf3e0;display:grid;place-items:center;font-size:clamp(20px,3.6vw,38px);font-weight:900;background:rgba(0,0,0,.25);transform:rotate(-8deg);animation:cin .5s ease}
+.cutin.out{transition:opacity .25s;opacity:0}
+@keyframes band{from{transform:translateX(-100%) skewY(-4deg)}}
+@keyframes cin{from{opacity:0;transform:scale(1.6)}}
+#bIntro{position:absolute;inset:0;z-index:30;display:none;place-items:center;background:rgba(30,20,10,.45)}
+#bIntro.on{display:grid}
+#bIntro .bi-in{background:var(--paper);border:3px double var(--ink2);padding:18px 22px;max-width:min(480px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
+#bIntro .bi-t{font-size:30px;color:var(--seal)}#bIntro .bi-s{color:var(--ink3);margin-bottom:6px}#bIntro p{text-align:left;line-height:1.7}#bIntro .bi-w{color:var(--ink2);font-size:14px}
+@media (prefers-reduced-motion: reduce){.kflag::after,.unit.charge{animation:none}}
+
 .tiled .cell{background-size:cover;background-position:center;color:transparent;border-color:rgba(40,25,10,.22)}
 .tiled .cell.P{background-image:url(data:image/webp;base64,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)}
 .tiled .cell.F{background-image:url(data:image/webp;base64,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)}
@@ -248,8 +280,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </style>
 <section id="battle">
   <div class="bhead"><h3 class="brush" id="btitle"></h3><span id="bround" class="chip"></span><div style="flex:1"></div>
-    <button class="btn pri" id="bbSk" style="background:#5a4836;border-color:#3a2a1c">戰術</button><button class="btn" id="bbTile">地形圖：開</button><button class="btn" id="bbWait">選取單位待命</button><button class="btn" id="bbAuto">自動結算</button><button class="btn" id="bbRetreat">撤退</button><button class="btn pri" id="bbEnd">結束我方行動 ▸</button></div>
-  <div class="bmain"><div class="boardwrap"><div id="bbox" style="position:relative"><div id="board"></div><svg id="fx" aria-hidden="true"></svg></div></div><div class="bside" id="bside"></div></div>
+    <button class="btn pri" id="bbSk" style="background:#5a4836;border-color:#3a2a1c">戰術</button><button class="btn" id="bbTile">戰場圖（切換）</button><button class="btn" id="bbWait">選取單位待命</button><button class="btn" id="bbAuto">自動結算</button><button class="btn" id="bbRetreat">撤退</button><button class="btn pri" id="bbEnd">結束我方行動 ▸</button></div>
+  <div id="bIntro"></div><div class="bmain"><div class="boardwrap"><div id="bbox" style="position:relative"><div id="board"></div><svg id="fx" aria-hidden="true"></svg></div></div><div class="bside" id="bside"></div></div>
 </section>
 
 <script>
@@ -431,6 +463,9 @@ const ITEMS={
  medkit:{n:'西洋藥箱',L:3,F:3,price:180,d:'內有奎寧等藥品，可防治瘧疾，深得士卒愛戴。'},
  camphorlic:{n:'樟腦特許狀',I:2,F:6,price:260,only:['gen','jp'],d:'官方核發的樟腦製造許可，象徵財力與人脈。'}
 };
+
+// 各地戰場地形（14×9，攻方由左進入）
+const BF={"keelung":{"name":"基隆・獅球嶺","note":"1895年6月3日，日軍自瑞芳進逼，攻下獅球嶺砲台後基隆失守。港口在西，砲台據守東側山嶺。","rows":["SSAPHHFFHHMMMM","SSAPPTTPPHHCHM","SSSAPTTTPPHHHM","SSSAPPTRPPPHCH","SSAAPPTBPPPHHH","SSSAPTTRPPHHCH","SSAPPPTRPFHHHM","SSAPFFPRPFHMHM","SSAPHHFRFHMMMM"]},"aodi":{"name":"澳底灘頭","note":"1895年5月29日，日本近衛師團在澳底登陸，幾乎未遇抵抗。寬闊沙灘後是稻田與丘陵。","rows":["SSSAAAPPPFHHMM","SSSAAAPDDPFHHM","SSAAAPPDDTPFHH","SSAAAPDDDTTPFH","SSAAAPPDDPPPFH","SSAAAPDDDPTPHH","SSSAAPPDDPPFHM","SSSAAAPPPFFHMM","SSSSAAPPFFHHMM"]},"tamsui":{"name":"滬尾・淡水河口","note":"1884年清法戰爭的滬尾之役中，守軍憑砲台與河口地形擊退法軍登陸。","rows":["SSSAPPFHHCHHMM","SSAAPPTTPHHHHM","SSAPPTTTPPHCHH","SSAPPTTPPPPHHH","SSAAPPPPDDPPHH","SSSRRRRRRBRRRR","SSSAPPDDDPPDPF","SSSAPDDDTPPDFH","SSSSAPPDDPPFHH"]},"taipei":{"name":"台北府城","note":"1895年6月，台北城內大亂，辜顯榮引日軍入城，未經大戰即告陷落。城西有淡水河，城牆四面設門。","rows":["PPPRDDDPPPWTTT","PDDRDDDPPFWTTT","PDDBPPTPPPWTPT","PPDRDDTTPPWTTT","PPPRPPPPPPGPTT","PDDRDDTPPPWTTT","PDDBPPPDDPWTPT","PPDRDDDDPFWTTT","FPPRDDDPPFWTTT"]},"taoyuan":{"name":"桃仔園台地","note":"台地上埤塘密布、阡陌縱橫，1895年6月義軍在此沿途襲擊日軍運補。","rows":["PPDDPPOOPPDDPP","PDDPPTOOPDDDPF","PPDDPPPPPPDTTP","FPPPOOPDDPPTTP","PPDDOOPDDPPPPP","PPDDPPPPPOOPDP","FPPTTPDDPOOPDD","PPPTTPDDPPPPDP","PPDDPPPPFFPPDD"]},"daxi":{"name":"大嵙崁溪谷","note":"1895年7月，日軍沿大嵙崁溪進兵，遭江國輝等義軍在溪畔竹林伏擊。","rows":["PPFFHHFFHHMMMM","PPPFFHHFHHHMMM","PDDPFRRFFHHHMM","PDDPRRFFTTHHHM","PPPPBPPPTTHHHH","PDDRRFFPPFFHHM","PPRRFFHHPFHHMM","PPRFFHHHFFHMMM","PRRFHHHMMFHMMM"]},"yilan":{"name":"蘭陽平原","note":"宜蘭河橫貫的稻作平原，1896年初林大北等義軍曾圍攻宜蘭城。","rows":["SAPDDDPPRDDPFH","SAPDDDTPRDDPFH","SAPPDDPPBPTTPH","SAPDDPPDRDTTPF","SAAPPDDDRDDPPF","SAPDDPPDRDTTPP","SAPDDTPPBPPTTP","SAPPDDDPRDDPFH","SAAPDDPPRDDPFH"]},"xinzhu":{"name":"竹塹城","note":"1895年6月日軍入新竹城，吳湯興、姜紹祖等義軍三度反攻城池。城西有頭前溪。","rows":["PPDDFPPPPWTTHH","PDDDPPTPPWTTTH","PDDPPPPPPWTPTH","PPPDDPRPPWTTHH","PPPPPPBPPGPTTH","PDDPPPRPPWTTTH","PDDDPTRPPWTPHH","PPDDPPRFPWTTTH","FFPPDDRFPWTTHH"]},"beipu":{"name":"北埔丘陵","note":"客家庄頭散落於丘陵竹圍之間，1907年蔡清琳在此起事（北埔事件）。","rows":["PPFFHHFFHHHMMM","PPPFFHHTTFHHMM","PDDPFFHTTFFHHM","PDDPPFFPPPFHHH","PPPPFFPPTTPFHH","PDDPFFHHTTPFHH","PPPFFHHFFPPHHM","PPFFHHHFFHHHMM","PFFHHHMMFFHMMM"]},"miaoli":{"name":"尖筆山","note":"1895年7月，義軍在頭份尖筆山構築陣地，與日軍激戰。後龍溪蜿蜒於西。","rows":["PPDDPFFHHHHMMM","PDDDPPFHCHHHMM","PPDDRRFFHHHHMM","PDDRRPPPFHHCHM","PPPBPPTTPPFHHH","PDRRPPTTPFHHHM","PPRDDPPPFFHHCH","PRRDDPFFHHHHMM","PRDDPPFHHHMMMM"]},"dajia":{"name":"大甲溪渡口","note":"1895年8月，徐驤等義軍在大甲溪畔伏擊渡河日軍。寬闊溪床僅有一處渡口。","rows":["SAPDDPRRPDDPPF","SAPDDPRRPDDTTP","SAPPDPRRPPDTTP","SAPDDPRRPDDPPF","SAPPPPBBPPPPPP","SAPDDPRRPDDPFF","SAPDTPRRPPDDPF","SAPDDPRRPDDPPF","SAAPDPRRPPDDFF"]},"taizhong":{"name":"大墩・台灣省城","note":"劉銘傳時期興築中的台灣省城，城垣未竟，1895年8月日軍幾乎未遇抵抗而入。","rows":["PPDDPPPFPPPHHH","PDDPPTPPPWWTTH","PDDPPTPDDWTTTH","PPPPPPPDDGTPTH","PDDPRRBRRWTTPH","PPDDPPPDDGTTTH","PDDPPTPPPWTPTH","PPDDPPPFPWWTTH","PPPDDPPFFPPHHH"]},"zhanghua":{"name":"八卦山","note":"1895年8月27–28日，乙未之役規模最大的八卦山之役。黑旗軍與義軍據山上砲台，吳湯興、吳彭年等在此戰死。","rows":["PRDDPPPPWTTHHM","PRDDPPTPWTTHCM","PBPPDDPPWTTHHM","PRDDDDPPGTPHHC","PRPPPPPPWTTHMM","PRDDPPPPGTTHHC","PBDDPTPPWTPHHM","PRDDPPPPWTTHCM","PRPDDPPPWTTHHM"]},"lugang":{"name":"鹿港街市","note":"「一府二鹿三艋舺」的商港，士紳與商人在1895年選擇開城迎接日軍。","rows":["SSAAPPTTTPDDPP","SSAPPTTTTTPDDP","SSSAPTTTTTPDDP","SSAAPPTTTPPPDD","SSSAPPPTTPPDDP","SSAAPTTTTPPDDP","SSSAPTTTPPDDPF","SSAAPPTTPPDDPF","SSSAAPPPPDDPPF"]},"puli":{"name":"埔里盆地","note":"四周群山環抱的盆地，只有西側一條通道，易守難攻。","rows":["MMMMHHHMMMMMMM","MMHHHPPHHHMMMM","HHPPPDDPPTHHMM","PPPDDDDDPTTPHM","PPPDDTTDDDPPPH","HPPDDDDDPPTPHM","MHHPPDDPPTPHHM","MMMHHPPHHHHMMM","MMMMMHHHMMMMMM"]},"yunlin":{"name":"斗六竹圍","note":"雲林平原的庄頭外圍皆種刺竹為防，1896年6月雲林事件中義軍據竹圍抗日。","rows":["PPDDFFDDPPFFDD","PDDFTTFDDPFTTF","PPDDFFDDPPDFFD","FFPPDDPRPDDPPP","FTTFPPPBPPFTTF","FFPDDPPRPDDFFP","PPDDFFPRPPDDPP","PDDFTTFRDDFTTF","PPDDFFPRPPDFFP"]},"tieguoshan":{"name":"鐵國山","note":"柯鐵、簡義等人據大坪頂山寨，號「鐵國山」，山路險峻，僅中央一徑可通。","rows":["PFFHHMMZZMMMMM","PPFFHHMMZMHHMM","PDPFFHHMMMHTHM","PPPPFFHHPPHTTH","PPDPPFPPPPPPCH","PPPPFFHHPPHTTH","PDPFFHHMMMHHHM","PPFFHHMMZMMHMM","PFFHHMMZZMMMMM"]},"jiayi":{"name":"嘉義城","note":"1895年10月9日，日軍以雲梯攻城，王得標等守軍與義軍奮戰後失守。","rows":["PDDPPFPPPWTTTP","PDDDPPPTPWTTTP","PPDDPPPPPGTPTT","PDDPRRRPPWTTTP","PPPPBPPPPWTTPT","PDDPRRRPPWTTTP","PPDDPPPPPGTPTT","PDDDPPTPPWTTTP","PDDPPFPPPWTTTP"]},"yanshui":{"name":"鹽水港","note":"倒風內海的港街，四周鹽田與魚塭交錯，1895年10月日軍混成第四旅團自布袋嘴登陸南下。","rows":["SSSAAPPDDPPTTP","SSAAPPDDDPTTTP","SSSAPPPDDPPTTF","SSAAPDDPPPDDPF","SSAAPPPPRRBRRR","SSSAPDDPPPDDPF","SSAAPPDDPPTTPP","SSSAPDDDPPTTPF","SSSAAPPDDPPPPF"]},"tainan":{"name":"台南府城","note":"劉永福坐鎮的最後據點，城西臨台江海岸，城內有砲台。1895年10月21日劉永福內渡，日軍入城。","rows":["SSAPPDDPPWTTTT","SSAPPDDTPWTCTT","SAAPPPPPPGTTTT","SSAPDDPPPWTTPT","SSAPPPPPPWTTTT","SSAPDDPPPWTPTT","SAAPPPPPPGTTTT","SSAPPDDTPWTCTT","SSAPPDDPPWTTTT"]},"jiaobanian":{"name":"噍吧哖・虎頭山","note":"1915年西來庵事件，余清芳、江定率眾在虎頭山與日軍決戰，是武裝抗日中規模最大的一役。","rows":["PPDDPFFHHHMMMM","PDDDPPFFHHHHMM","PPDTTPPFFHTHHM","PDDTTPPPFFTTHH","PPPPPPRBRFPPHH","PDDPPRRPPFFHHH","PPDDRRPPFFHHHM","PDDRRPPFFHHHMM","PPRRDPFFHHMMMM"]},"dagou":{"name":"打狗港","note":"1895年10月16日，日艦砲擊旗後砲台後登陸。港口潟湖將南北兩岸隔開，只能經橋通行。","rows":["SSSAHHCHHPPTTP","SSSAHHHHPPTTTP","SSAAPPHPPPTTPD","SSAAPPPPPDDPPD","SSSSSRRBRRPPDD","SSAAPPPPPDDPPD","SSAAPPTTPPPDDP","SSSAACHHPPTTPP","SSSAHHHHPPPPDD"]},"agou":{"name":"阿緱・火燒庄","note":"1895年11月，日軍在長興庄（火燒庄）遭邱鳳揚等客家義軍抵抗，日軍縱火焚庄。","rows":["PPDDFFDDPPFFPP","PDDFTTFDDPFTTF","PPDFTTFDPPFTTF","PPDDFFDDRPDFFD","PPPPPPPPBPPPPP","PDDFFPDDRPFFDD","PPFTTFPDRPFTTF","PDFTTFDDRDFTTF","PPDFFDDPRPDFFP"]},"fangliao":{"name":"枋寮海岸","note":"中央山脈直逼海岸的狹長通道，是南進恆春的必經之地。","rows":["SSAPPDPPHHMMMM","SSAPDDTPFHHMMM","SSAAPDTPPFHHMM","SSSAPPPPPFHHHM","SSAAPPRBRRHHMM","SSSAPDDPPFHHMM","SSAPPDTTPFHMMM","SSAAPPPPFHHMMM","SSSAPDDPFHMMMM"]},"hengchun":{"name":"恆春城","note":"1875年沈葆楨奏設恆春縣而築的石城，四門保存至今。","rows":["SSAPPHHPPWTTHH","SSAPPPDDPWTTTH","SAAPDDDPPGTPTH","SSAPPDDPPWTTTH","SSAAPPPPPWTTPH","SSAPPDDPPWTTTH","SAAPDDPPPGTPTH","SSAPPHHPPWTTHH","SSAPHHHHPWHHMM"]},"taitung":{"name":"卑南平原","note":"卑南溪口的平原，1896年日軍登陸卑南，劉德杓所部清軍殘部在此抵抗。","rows":["SSAPPFFPPHHMMM","SSAPDDPPTTHHMM","SSAPDDPPTTPHHM","SSAPPPDDPPFHHM","SAARRRRRRBRRRM","SSAPPDDPPPFHHM","SSAPTTPDDPPHHM","SSAPTTPDDPFHMM","SSAPPFFPPHHMMM"]},"yuli":{"name":"花東縱谷・璞石閣","note":"夾在海岸山脈與中央山脈之間的縱谷，秀姑巒溪穿谷而過。","rows":["MMMMHHMMMHHMMM","MHHHFFHHHFFHHM","HFFPPDDPPPFFHH","PPPDDPPRRPPDDP","PPDDTTPBPTTDDP","PPPDDPPRRPPDDP","HFFPPDDPPPFFHH","MHHHFFHHHFFHHM","MMMMHHMMMHHMMM"]},"hualien":{"name":"花蓮港・七腳川","note":"1908年七腳川事件，阿美族七腳川社與日本當局衝突。","rows":["SSAAPPFFHHMMMM","SSAPPDDPFFHHMM","SSAPDDPTTPFHHM","SAAPPPPTTPPFHH","SSARRRRBRRRRRH","SSAPPDDPPPPFHH","SAAPDDPPTTPFHM","SSAPPPPPTTFHHM","SSAAPPFFFHHMMM"]},"truku":{"name":"太魯閣峽谷","note":"1914年太魯閣戰役，日軍動員萬餘人進攻立霧溪峽谷。兩側絕壁，只能循溪谷前進。","rows":["ZZZZMMMZZZMMMM","ZMMMMHMMZMMHMM","MMHHFFHMMHFFHM","PPPPRRPPPPPTHM","PPRRRBRRRRBPTH","PPPPPRRPPPPTHM","MMHFFHHMMHFFHM","ZMMMMHMMZMMHMM","ZZZZMMMZZZMMMM"]},"atayal":{"name":"泰雅隘勇線","note":"1900年代總督府沿山推進「隘勇線」，泰雅各社據山林反擊。","rows":["MMMMFFMMMMHMMM","MHHFFFFMMHHTHM","HHFFPPFFHHTTHM","PFFPPRFFHHHHFM","PPPPRBPPFFHTTH","PFFPRFFHHHHHFM","HHFFRPFFHHTTHM","MHHFRFFMMHHTHM","MMMMRMMMMMHMMM"]},"sediq":{"name":"人止關","note":"進入霧社的天險隘口，1902年賽德克族在此擊退日軍。絕壁之間只有一條小徑。","rows":["MMMZZMMMMMMMMM","MMMZZMHHFFHHMM","HHMZZHHFFTTHHM","PPHMZFFPPTTPHM","PPPPPPPPPPPPHH","PPHMZFFPPTTPHM","HHMZZHHFFTTHHM","MMMZZMHHFFHHMM","MMMZZMMMMMMMMM"]},"bunun":{"name":"布農高山","note":"中央山脈深處的布農部落，1915年拉荷・阿雷等人發動大分事件，長期抗日。","rows":["MMMMMHMMMMMMMM","MMHHMHHMMHHMMM","MHHFFFHHMHTHMM","HHFFPPFFHHTTHM","PPPFPPPFFHHTHM","HHFFPPFFHHTTHM","MHHFFFHHMHHHMM","MMHHMHHMMMHMMM","MMMMMHMMMMMMMM"]},"tsou":{"name":"阿里山林","note":"鄒族的獵場，檜木林遮天蔽日，外人極難辨識方向。","rows":["MMFFFMMMFFMMMM","MFFFFFHFFFFMMM","FFHHFFFFHHFTFM","PFFHHFFFFFTTFM","PPFFFPPFFFFTHH","PFFHHFFFHHFTFM","FFFFFFHFFFFFFM","MFFHHFFFFHHMMM","MMFFFMMMFFMMMM"]},"paiwan":{"name":"石門","note":"1874年牡丹社事件中，排灣族在石門峽谷據險迎擊日軍。兩側巨岩如門，溪水穿過。","rows":["MMMMMMZZMMMMMM","MHHFFHZZHHFFMM","HHFFPPZZFFTTHM","PPPPPRZZPPTTHM","PPPPRRRBRRPPHH","PPPPPRZZPPTTHM","HHFFPPZZFFTTHM","MHHFFHZZHHFFMM","MMMMMMZZMMMMMM"]},"penghu":{"name":"澎湖・拱北砲台","note":"1895年3月23日，日軍登陸澎湖裏正角，攻占拱北砲台，三日內占領澎湖。","rows":["SSSSAPPHPPSSSS","SSSAAPPHCPPSSS","SSSAPPTTPPPPAS","SSAAPPTTPPHCPA","SSAPPPPPPPHHPP","SSAAPPTTPPHCPA","SSSAPPTTPPPPAS","SSSAAPPHCPPSSS","SSSSAPPHPPSSSS"]}};
 
 // ===== 史實事件 =====
 // who：做決策的勢力；選項 h:1 為史實走向。玩家不是該勢力時，AI 依史實選擇。
@@ -1410,12 +1445,20 @@ function saveInfo(slot){ try{const s=JSON.parse(localStorage.getItem('yiwei_save
 
 // ===== 戰術戰棋 =====
 const BW=14,BH=9;
-const TT={P:{n:'平地',c:1,d:0},F:{n:'竹林',c:2,d:0.25},H:{n:'丘陵',c:2,d:0.2},M:{n:'山',c:3,d:0.4},R:{n:'河',c:3,d:-0.1},T:{n:'村庄',c:1,d:0.15},W:{n:'城牆',c:3,d:0.5},S:{n:'海',c:99,d:0},X:{n:'焚毀村庄',c:1,d:0.05}};
-const HGT={M:2,H:1,W:1};
+const TT={P:{n:'平地',c:1,d:0},F:{n:'竹林',c:2,d:0.25},H:{n:'丘陵',c:2,d:0.2},M:{n:'山',c:3,d:0.4},R:{n:'河',c:3,d:-0.1},T:{n:'村庄',c:1,d:0.15},W:{n:'城牆',c:3,d:0.5},S:{n:'海',c:99,d:0},X:{n:'焚毀村庄',c:1,d:0.05},
+  D:{n:'稻田',c:2,d:-0.05},B:{n:'橋',c:1,d:0},G:{n:'城門',c:2,d:0.35},C:{n:'砲台',c:2,d:0.45},A:{n:'沙灘',c:2,d:-0.1},Z:{n:'絕壁',c:99,d:0},O:{n:'埤塘',c:99,d:0}};
+const HGT={M:2,H:1,W:1,C:1};
+// 地形特性說明（顯示於提示與側欄）
+const TFX={F:'被射擊時傷害-25%（掩蔽）',R:'在河中作戰攻擊-20%；雨天移動+1',D:'泥濘，雨天移動+1',A:'站在沙灘上攻擊-15%（立足未穩）',B:'唯一渡河處，兵家必爭',
+  C:'守方在此射擊+25%；砲兵在此射擊+25%；高度1',G:'守方享城防加成',W:'守方享城防加成；高度1',T:'每回合回復兵力5%，重創後焚毀',H:'高度1',M:'高度2',Z:'無法通行',O:'無法通行',S:'無法通行'};
+const WX={晴:{d:'視野良好，無特殊影響'},雨:{d:'射擊傷害-30%（日軍新式步槍-15%）；河、稻田移動+1'},霧:{d:'射程-1；義勇與獵戰隊近戰+20%（伏擊）'}};
+function pickWeather(rid){ const R=seedRand(rid+'wx'+G.turn),p=dateParts(G.turn),m=p.m||(2+p.s*3),v=R(),wet=m>=5&&m<=9;
+  if(v<(wet?0.32:0.14)) return '雨'; if(v<(wet?0.44:0.32)) return '霧'; return '晴'; }
 const UT={jp:{n:'步兵',mv:3,rg:2,at:1.25,df:1.1},jpA:{n:'砲兵',mv:2,rg:3,at:1.35,df:0.8},rep:{n:'勇營',mv:3,rg:2,at:0.85,df:0.9},repB:{n:'黑旗軍',mv:3,rg:2,at:1.15,df:1.05},
   mil:{n:'義勇',mv:4,rg:1,at:1.05,df:0.85},abo:{n:'獵戰隊',mv:4,rg:2,at:1.0,df:0.95},gen:{n:'團練',mv:3,rg:1,at:0.7,df:0.8}};
 function seedRand(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
 function genBoard(rid){
+  if(typeof BF!=='undefined'&&BF[rid]) return BF[rid].rows.map(r=>r.split(''));
   const ter=RG[rid].ter,R=seedRand(rid+G.turn),b=[];
   const pr={plain:{P:.68,F:.12,T:.1,H:.1},hill:{P:.32,H:.34,F:.24,T:.1},mtn:{P:.22,M:.2,F:.36,H:.22},city:{P:.55,T:.25,F:.12,H:.08},coast:{P:.62,F:.12,T:.14,H:.12}}[ter];
   for(let y=0;y<BH;y++){b.push([]);for(let x=0;x<BW;x++){let v=R(),k='P';for(const [t,p] of Object.entries(pr)){if(v<p){k=t;break;}v-=p;}b[y].push(k);}}
@@ -1426,33 +1469,47 @@ function genBoard(rid){
 }
 function utype(f,ids){ if(f==='jp')return ids&&ids.length&&GD[ids[0]].sk==='砲術'?'jpA':'jp'; if(f==='rep')return ids&&ids.length&&GD[ids[0]].sk==='黑旗'?'repB':'rep'; return f; }
 function mkUnits(side,f,troops,ids,col,board,grp,rows,maxU){
-  const us=[];let list=ids.slice(0,maxU||4);
-  if(!list.length){const n=Math.min(maxU||3,Math.max(1,Math.ceil(troops/1500)));for(let i=0;i<n;i++)us.push({g:null,tr:troops/n});}
-  else{const tot=list.reduce((s,id)=>s+stat(id,'L'),0);list.forEach(id=>us.push({g:id,tr:troops*stat(id,'L')/tot}));}
+  // 部隊數依兵力而定：約每600人一隊，主力4–8隊、援軍2–3隊；有武將者各領一隊（最多4位）
+  const cap=maxU||8,lo=cap<=4?2:4,n=Math.max(lo,Math.min(cap,Math.round(troops/600)));
+  const list=ids.slice(0,Math.min(4,n)),us=[];
+  const wG=list.map(id=>1+stat(id,'L')/100),wN=n-list.length,tot=wG.reduce((a,b)=>a+b,0)+wN;
+  list.forEach((id,i)=>us.push({g:id,tr:troops*wG[i]/tot})); for(let i=0;i<wN;i++)us.push({g:null,tr:troops/tot});
   rows=rows||[4,2,6,1,7,3,5,0,8];
-  return us.map((u,i)=>{let x=col,y=rows.shift();if(y==null)y=i%BH;while(board[y][x]==='S'||board[y][x]==='W')x+=side==='A'?1:-1;
+  return us.map((u,i)=>{let y=rows.shift(),x=col;if(y==null){y=(i*2+1)%BH;x=col+(side==='A'?1:-1);}let g=0;while((TT[board[y][x]].c>=99||board[y][x]==='W'||board[y][x]==='G')&&g++<13)x+=side==='A'?1:-1; x=Math.max(0,Math.min(BW-1,x));
     const k=utype(f,u.g?[u.g]:[]);return {id:side+(grp==null?'m':grp)+i,side,f,g:u.g,k,tr:Math.round(u.tr),max:Math.round(u.tr),x,y,mv:0,at:0,done:false,grp:grp==null?'m':grp,ai:f!==G.player};});
 }
 function cellMul(u,cell){ let a=1,d=1;
   if(u.f==='abo'&&'FHM'.includes(cell)){a=1.4;d=1.5;} if(u.f==='mil'&&'FH'.includes(cell))a=1.3;
   if(u.f==='jp'&&cell==='M')a=0.8; return {a,d}; }
-function moveCost(u,cell){ if(cell==='S')return 99; let c=TT[cell].c; if(u.f==='abo'&&(cell==='F'||cell==='H'))c=1; if(u.f==='abo'&&cell==='M')c=2; if(u.f==='mil'&&cell==='F')c=1; return c; }
+function moveCost(u,cell,B){ let c=TT[cell].c; if(c>=99) return 99; if(B&&B.wx==='雨'&&(cell==='R'||cell==='D'))c+=1; if(u.f==='abo'&&(cell==='F'||cell==='H'))c=1; if(u.f==='abo'&&cell==='M')c=2; if(u.f==='mil'&&cell==='F')c=1; return c; }
 function ldMul(u){ if(!u.g)return 0.85; return 0.7+(stat(u.g,'L')*0.5+stat(u.g,'W')*0.5)/150; }
 // 城防：守方在城牆格、防區（第11列以後）內的額外防禦
 function fortMul(B,u){ if(u.side!=='D'||!B.fort) return 1; const c=B.b[u.y][u.x],k=u.f==='rep'?1.3:1;
-  if(c==='W') return 1+B.fort/150*k; if(u.x>=11) return 1+B.fort/300*k; return 1; }
+  if(c==='W'||c==='G'||c==='C') return 1+B.fort/150*k; if(u.x>=(B.zc||11)) return 1+B.fort/300*k; return 1; }
 // 高地：由高處攻擊低處傷害提高，仰攻則降低
 function hgtMul(A,T,B){ const d=(HGT[B.b[A.y][A.x]]||0)-(HGT[B.b[T.y][T.x]]||0); return d>0?1+0.15*d:d<0?0.88:1; }
-function rgOf(u,B){ const r=UT[u.k].rg; return r>=2&&HGT[B.b[u.y][u.x]]?r+1:r; }
+function rgOf(u,B){ let r=UT[u.k].rg; if(r>=2&&HGT[B.b[u.y][u.x]]) r++; if(B.wx==='霧'&&r>=2) r--; return r; }
 function calcDmg(A,T,B,ranged){
   const ca=cellMul(A,B.b[A.y][A.x]),ct=cellMul(T,B.b[T.y][T.x]),ua=UT[A.k],ut=UT[T.k];
   let d=A.tr*0.11*ua.at*ldMul(A)*ca.a*hgtMul(A,T,B)*(A.boost||1)*buffOf(B,A.side,'atk')*rnd(0.85,1.15)/(ut.df*ct.d*(1+TT[B.b[T.y][T.x]].d)*fortMul(B,T)*buffOf(B,T.side,'def'));
-  if(ranged)d*=A.f==='jp'?0.9:0.75; return Math.max(1,Math.round(Math.min(d,T.tr)));
+  if(ranged)d*=A.f==='jp'?0.9:0.75; d*=terMul(A,T,B,ranged); return Math.max(1,Math.round(Math.min(d,T.tr)));
 }
+function terMul(A,T,B,ranged){ const ca=B.b[A.y][A.x],ct=B.b[T.y][T.x]; let m=1;
+  if(ranged&&ct==='F') m*=0.75; if(ca==='R') m*=0.8; if(ca==='A') m*=0.85;
+  if(ranged&&ca==='C'&&(A.side==='D'||A.k==='jpA')) m*=1.25;
+  if(B.wx==='雨'&&ranged) m*=A.f==='jp'?0.85:0.7;
+  if(B.wx==='霧'&&!ranged&&(A.f==='mil'||A.f==='abo')) m*=1.2;
+  if(B.key&&B.keyHeld&&A.side==='A') m*=1.1;
+  return m; }
+// 要地：攻方連續兩回合佔領即守軍潰散
+function keyTile(b){ const f=k=>{for(let x=BW-1;x>=0;x--)for(let y=0;y<BH;y++)if(b[y][x]===k)return [x,y];return null;};
+  return f('C')||f('G')||(()=>{let best=null;for(let x=BW-1;x>=7&&!best;x--)for(const y of [4,3,5,2,6])if(b[y][x]==='T'){best=[x,y];break;}return best;})()||[11,4]; }
+function keyCheck(B){ if(!B.key) return null; const [x,y]=B.key,u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y);
+  if(u&&u.side==='A'){ B.keyHeld=(B.keyHeld||0)+1; return B.keyHeld>=2?'fall':'held'; } B.keyHeld=0; return null; }
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function reach(B,u){ const best={},q=[[u.x,u.y,0]];best[u.x+','+u.y]=0;const mv=UT[u.k].mv;
   while(q.length){const [x,y,c]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=BW||ny>=BH)return;
-    const nc=c+moveCost(u,B.b[ny][nx]);if(nc>mv)return;if(B.u.some(o=>o.tr>0&&o!==u&&o.x===nx&&o.y===ny&&o.side!==u.side))return;
+    const nc=c+moveCost(u,B.b[ny][nx],B);if(nc>mv)return;if(B.u.some(o=>o.tr>0&&o!==u&&o.x===nx&&o.y===ny&&o.side!==u.side))return;
     const k=nx+','+ny;if(best[k]==null||nc<best[k]){best[k]=nc;q.push([nx,ny,nc]);}});}
   return Object.keys(best).map(k=>k.split(',').map(Number)).filter(([x,y])=>!B.u.some(o=>o.tr>0&&o!==u&&o.x===x&&o.y===y));
 }
@@ -1508,7 +1565,7 @@ function aiStep(B,u){ // 回傳動作描述
   const near=Math.min(...foes.map(f=>dist(f,u)));
   if(u.side==='D'&&B.hold&&near>5) return {stay:1};
   const cells=reach(B,u);let best=null,bs=1e9;
-  cells.forEach(([x,y])=>{const dmin=Math.min(...foes.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)));const inR=dmin<=UT[u.k].rg?-3:0;const s=dmin+inR-TT[B.b[y][x]].d*3+(u.side==='D'&&B.b[y][x]==='W'?-2:0);if(s<bs){bs=s;best=[x,y];}});
+  cells.forEach(([x,y])=>{const dmin=Math.min(...foes.map(f=>Math.abs(f.x-x)+Math.abs(f.y-y)));const inR=dmin<=UT[u.k].rg?-3:0;const s=dmin+inR-TT[B.b[y][x]].d*3+(u.side==='D'&&'WGC'.includes(B.b[y][x])?-2:0)+(B.key&&x===B.key[0]&&y===B.key[1]?(u.side==='A'?-4:-3):0)+(B.b[y][x]==='A'||B.b[y][x]==='R'?1:0);if(s<bs){bs=s;best=[x,y];}});
   return {move:best};
 }
 function battleResult(B,attWin){
@@ -1834,17 +1891,22 @@ $('#bEnd').onclick=async()=>{
 
 // ---- 戰棋介面 ----
 let B=null;
+Object.defineProperty(window,'__B',{get:()=>B,configurable:true});
 function runTactical(army){
   return new Promise(resolve=>{
     const d=defForce(army.to),board=genBoard(army.to);
     const rA=[4,2,6,1,7,3,5,0,8],rD=[4,2,6,1,7,3,5,0,8],ca=RG[army.to].ter==='coast'?1:0,cd=RG[army.to].ter==='city'?12:13;
-    const A=mkUnits('A',army.f,army.troops,army.gens,ca,board,null,rA,(army.aux||[]).length?3:4);
-    (army.aux||[]).forEach((x,i)=>A.push(...mkUnits('A',x.f,x.troops,x.gens,ca+1,board,i,rA,2)));
-    const Dd=mkUnits('D',d.f,d.troops,d.gens,cd,board,null,rD,(army.daux||[]).length?3:4);
-    (army.daux||[]).forEach((x,i)=>Dd.push(...mkUnits('D',x.f,x.troops,x.gens,cd-1,board,i,rD,2)));
-    B={fort:G.r[army.to].def,burned:0,vd:{},b:board,u:[...A,...Dd],round:1,ps:army.f===G.player?'A':'D',hold:RG[army.to].ter==='city',sel:null,army,resolve,startA:army.troops,startD:d.troops,df:d.f,busy:false};
+    const A=mkUnits('A',army.f,army.troops,army.gens,ca,board,null,rA,(army.aux||[]).length?6:8);
+    (army.aux||[]).forEach((x,i)=>A.push(...mkUnits('A',x.f,x.troops,x.gens,ca+1,board,i,rA,3)));
+    const Dd=mkUnits('D',d.f,d.troops,d.gens,cd,board,null,rD,(army.daux||[]).length?6:8);
+    (army.daux||[]).forEach((x,i)=>Dd.push(...mkUnits('D',x.f,x.troops,x.gens,cd-1,board,i,rD,3)));
+    B={fort:G.r[army.to].def,burned:0,vd:{},b:board,u:[...A,...Dd],round:1,ps:army.f===G.player?'A':'D',hold:RG[army.to].ter==='city',sel:null,army,resolve,startA:army.troops,startD:d.troops,df:d.f,busy:false,
+      rid:army.to,wx:pickWeather(army.to),key:keyTile(board),keyHeld:0,lay:(typeof BF!=='undefined'&&BF[army.to])||null};
+    { let wc=99; board.forEach(r=>r.forEach((c,x)=>{if(c==='W'||c==='G')wc=Math.min(wc,x);})); B.zc=wc<99?wc+1:11; }
+    unstack(B);
     B.u.forEach(u=>{if(u.side==='D'&&G.r[army.to].def>0){u.max=u.tr;}});
-    $('#btitle').textContent=`${RG[army.to].n}之役`;
+    $('#btitle').textContent=B.lay?`${B.lay.name}之役`:`${RG[army.to].n}之役`; setBoardImg(army.to);
+    battleIntro(B);
     $('#battle').classList.add('on'); B.used={};B.buff={}; updTsk();
     if(B.ps==='D'){ aiPhaseB('A').then(()=>{ if(!checkEndB()) {resetSide('D');drawB();} }); } else {resetSide('A');}
     B.startA=sideTotal(B,'A');B.startD=sideTotal(B,'D');
@@ -1857,16 +1919,22 @@ function uLabel(u){return u.g?GD[u.g].n[0]:UT[u.k].n[0];}
 function drawB(hiMv=[],hiTg=[]){
   const bd=$('#board');let h='';
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const c=B.b[y][x];const mv=hiMv.some(([a,b])=>a===x&&b===y),tg=hiTg.some(t=>t.x===x&&t.y===y);
-    const u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y);
-    h+=`<div class="cell ${c}${mv?' mv':''}${tg?' tg':''}" data-x="${x}" data-y="${y}" title="${TT[c].n}${TT[c].d?'・防禦'+(TT[c].d>0?'+':'')+Math.round(TT[c].d*100)+'%':''}${TT[c].c<99?'・移動消耗'+TT[c].c:'・無法通行'}">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟'}[c])}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
+    const u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y),isKey=B.key&&B.key[0]===x&&B.key[1]===y;
+    const tip=`${TT[c].n}${TT[c].d?'・防禦'+(TT[c].d>0?'+':'')+Math.round(TT[c].d*100)+'%':''}${TT[c].c<99?'・移動消耗'+TT[c].c:''}${TFX[c]?'・'+TFX[c]:''}${isKey?'・【要地】攻方連續佔領兩回合，守軍潰散':''}`;
+    const bf=u&&B.buff&&B.buff[u.side]&&B.round<=B.buff[u.side].until?B.buff[u.side]:null;
+    const sc=B.scorch&&B.scorch[x+','+y]>=B.round;
+    h+=`<div class="cell ${c}${sc?' scorch':''}${mv?' mv':''}${tg?' tg':''}${isKey?' key':''}" data-x="${x}" data-y="${y}" title="${tip}"><span class="tl">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟',D:'田',B:'橋',G:'門',C:'砲',A:'沙',Z:'崖',O:'塘'}[c])}</span>${isKey?'<i class="kflag" aria-hidden="true"></i>':''}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}${u.boost>1?' charge':''}${bf&&bf.atk?' b-atk':''}${bf&&bf.def?' b-def':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
   bd.innerHTML=h;
-  $('#bround').textContent=`第 ${B.round} ／ 12 回合`;
+  $('#bround').textContent=`第 ${B.round} ／ 12 回合・${B.wx}${B.keyHeld?'・要地失守'+B.keyHeld+'/2':''}`;
   const side=s=>B.u.filter(u=>u.side===s).map(u=>`<div class="ul">${seal(u.f)}${esc(u.g?GD[u.g].n:'無名將校')}<small style="color:var(--ink3)">${UT[u.k].n}${u.ai&&u.side===B.ps?'・盟軍':''}</small><span>${u.tr>0?u.tr.toLocaleString():'潰散'}</span></div>`).join('');
   const s=B.sel;
   $('#bside').innerHTML=`<div class="card"><b class="brush">攻方・${FACT[B.army.f].n}</b>${side('A')}</div><div class="card"><b class="brush">守方・${FACT[B.df].n}</b>${side('D')}</div>
    ${s?(()=>{const c=B.b[s.y][s.x],fm=fortMul(B,s);return `<div class="card"><b>${esc(s.g?GD[s.g].n:'無名將校')}</b>・${UT[s.k].n}<br>移動${UT[s.k].mv}・射程${rgOf(s,B)}${rgOf(s,B)>UT[s.k].rg?'（高地+1）':''}・攻${UT[s.k].at}・防${UT[s.k].df}<br>所在：${TT[c].n}（地形防禦${TT[c].d>=0?'+':''}${Math.round(TT[c].d*100)}%${fm>1?`、城防+${Math.round((fm-1)*100)}%`:''}${HGT[c]?`、高度${HGT[c]}`:''}）${c==='T'?'<br>村庄補給：每回合回復兵力5%':''}</div>`;})():''}
    <div class="card"><b>戰術特技</b><br>${['A','D'].map(sd=>{const f=sideF(B,sd);return `${seal(f)} ${TSK[f].n}${B.used&&B.used[sd]?'（已用）':''}：${TSK[f].d}`;}).join('<br>')}</div>
-   <div class="card"><b>戰場</b>　${RG[B.army.to].n}・城防 ${B.fort}<br>守方在城牆格防禦+${Math.round(B.fort/1.5)}%、在防區（右側第11列起）防禦+${Math.round(B.fort/3)}%。<br>高地（丘陵、城牆高1，山高2）攻擊低處每高一級傷害+15%，仰攻-12%；射擊部隊站在高地射程+1。<br>村庄可補給，遭受重創會焚毀${B.burned?`（已焚毀${B.burned}處，戰後地方開發與民心下降）`:''}。</div>
+   <div class="card"><b>戰場</b>　${B.lay?esc(B.lay.name):RG[B.army.to].n}・城防 ${B.fort}・天候 <b>${B.wx}</b>（${WX[B.wx].d}）${B.lay?`<br><small style="color:var(--ink3)">${esc(B.lay.note)}</small>`:''}
+   <br>守方在城牆、城門、砲台格防禦+${Math.round(B.fort/1.5)}%，在防區（第${B.zc+1}列起）防禦+${Math.round(B.fort/3)}%。高處攻低處每級+15%，仰攻-12%；射擊部隊在高地射程+1。
+   <br><b>要地</b>（旗幟格）：攻方連續兩回合佔領，守軍潰散；佔領期間攻方攻擊+10%。
+   <br>${[...new Set(B.b.flat())].filter(c=>TFX[c]).map(c=>`${TT[c].n}：${TFX[c]}`).join('<br>')}${B.burned?`<br>已焚毀村庄${B.burned}處，戰後地方開發與民心下降。`:''}</div>
    <div class="card hint" style="margin:0">點選我方單位→藍格移動→紅格攻擊。盟軍（虛線框）由電腦指揮，在你結束行動後行動。相鄰為近戰（敵方反擊），隔格為射擊（無反擊）。林、丘、城牆提供防禦。己方兵力低於兩成即潰敗；12回合內未分勝負，守方獲勝。</div>`;
 }
 $('#board').addEventListener('click',e=>{
@@ -1886,7 +1954,7 @@ function updTsk(){ if(!B) return; const f=sideF(B,B.ps),w=tskCan(B,B.ps),b=$('#b
 $('#bbSk').onclick=()=>{ if(!B||B.busy) return; const f=sideF(B,B.ps),t=TSK[f]; if(tskCan(B,B.ps)) return;
   if(!t.tgt){ const r=tskUse(B,B.ps); toast(`「${t.n}」：${r.m}`); B.busy=true; fxSkill(f,B.ps,r).then(()=>{ B.busy=false; showHits(r.hits); if(!checkEndB()){updTsk();drawB();} }); return; }
   B.skMode=t.tgt; toast(t.tgt==='cell'?'請點選砲擊中心格（3×3範圍）':'請點選要衝鋒的我方單位'); };
-function showSel(){const s=B.sel;drawB(s.mv?[]:reach(B,s),s.at?[]:targets(B,s));}
+function showSel(){const s=B&&B.sel; if(!s) return;drawB(s.mv?[]:reach(B,s),s.at?[]:targets(B,s));}
 
 // ---- 戰棋動畫 ----
 const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1926,17 +1994,40 @@ async function fxMelee(A,T){ const [x1,y1,cs]=cc(A.x,A.y),[x2,y2]=cc(T.x,T.y),el
 async function fxAttack(A,T){ if(!$('#battle').classList.contains('on')) return; fxSvg(); const d=dist(A,T);
   try{ if(d<=1) await fxMelee(A,T); else if(A.k==='jpA') await fxShell(A,T); else if(A.f==='abo') await fxArrow(A,T); else await fxShot(A,T); }catch(e){} }
 async function fxBurn(x,y){ const [cx,cy,cs]=cc(x,y); for(let i=0;i<6;i++){ const f=mk('ellipse',{cx:cx+(Math.random()-.5)*cs*.6,cy:cy+cs*.2,rx:cs*.1,ry:cs*.18,fill:i%2?'#ff7a1a':'#ffcc33'}); tween(600,p=>{f.setAttribute('cy',cy+cs*.2-cs*.5*p);f.setAttribute('opacity',1-p);}).then(()=>f.remove()); await wait(60);} await wait(300); }
+// ---- 戰術特技演出 ----
+function shake(px,ms){ const el=$('#bbox'); if(RM||!el.animate) return; const k=[];for(let i=0;i<8;i++)k.push({transform:`translate(${(Math.random()-.5)*px*2}px,${(Math.random()-.5)*px*2}px)`});k.push({transform:'none'}); el.animate(k,{duration:ms||420}); }
+async function fxBanner(title,f,sub){ const bx=$('#bbox'); if(!bx) return; const d=document.createElement('div'); d.className='cutin'; d.style.setProperty('--fc',fcol(f));
+  d.innerHTML=`<div class="ci-band"></div><div class="ci-seal">${esc(FACT[f].n[0])}</div><div class="ci-t brush">${esc(title)}</div>${sub?`<div class="ci-s">${esc(sub)}</div>`:''}`; bx.appendChild(d);
+  await wait(RM?300:1050); d.classList.add('out'); await wait(RM?0:260); d.remove(); }
+function scorch(x,y){ const c=$(`#board .cell[data-x="${x}"][data-y="${y}"]`); B.scorch=B.scorch||{}; B.scorch[x+','+y]=B.round+1; if(c) c.classList.add('scorch'); }
+function glowCell(x,y,col,ms){ const [cx,cy,cs]=cc(x,y),r=mk('rect',{x:cx-cs/2,y:cy-cs/2,width:cs,height:cs,fill:col,opacity:0}); return tween(ms||500,p=>r.setAttribute('opacity',Math.sin(p*Math.PI)*.55)).then(()=>r.remove()); }
 async function fxSkill(f,side,r,arg){ if(!$('#battle').classList.contains('on')) return; fxSvg(); const mine=B.u.filter(u=>u.side===side&&u.tr>0);
   try{
+  await fxBanner(TSK[f].n,f,{jp:'三乘三範圍砲擊',rep:'黑旗所指，一往無前',mil:'月黑風高，趁夜突襲',abo:'山林即是獵場',gen:'散財犒軍，眾志成城'}[f]); fxSvg();
   if(f==='jp'){ const [x,y]=arg,bx=$('#bbox').getBoundingClientRect(),cs=cc(0,0)[2]; const src=side==='A'?[-cs,cc(0,y)[1]-cs*2,cs]:[bx.width+cs,cc(BW-1,y)[1]-cs*2,cs];
-    const cells=[[x,y],[x-1,y-1],[x+1,y+1],[x+1,y-1],[x-1,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<BW&&b<BH);
-    await Promise.all(cells.map((c,i)=>wait(i*110).then(()=>fxShell(null,c,src)))); }
-  if(f==='rep'){ const u=arg,[x,y,cs]=cc(u.x,u.y); for(let i=0;i<3;i++){ const ring=mk('circle',{cx:x,cy:y,r:cs*.3,fill:'none',stroke:'#c0392b','stroke-width':4}); tween(450,p=>{ring.setAttribute('r',cs*(.3+.5*p));ring.setAttribute('opacity',1-p);}).then(()=>ring.remove()); await wait(140);} 
-    const t=mk('text',{x,y:y-cs*.55,'text-anchor':'middle','font-size':cs*.45,'font-weight':900,fill:'#7d1b12','font-family':'LXGW WenKai TC,serif'}); t.textContent='衝！'; await tween(600,p=>{t.setAttribute('y',y-cs*.55-cs*.3*p);t.setAttribute('opacity',p<.6?1:(1-p)/.4);}); t.remove(); }
-  if(f==='mil'){ const bx=$('#bbox').getBoundingClientRect(),ov=mk('rect',{x:0,y:0,width:bx.width,height:bx.height,fill:'#0d1a33'}); const mo=mk('text',{x:bx.width-40,y:50,'font-size':40,fill:'#f5e9a8'}); mo.textContent='☾';
-    await tween(900,p=>{const o=p<.4?p/.4*.5:p>.75?(1-p)/.25*.5:.5;ov.setAttribute('opacity',o);mo.setAttribute('opacity',o*2);}); ov.remove(); mo.remove(); }
-  if(f==='abo'){ await Promise.all(r.hits.map(([t,k,u],i)=>wait(i*90).then(()=>fxArrow(u,t)))); }
-  if(f==='gen'){ await Promise.all(mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);return Promise.all([0,1,2,3].map(i=>{const c=mk('circle',{cx:x+(Math.random()-.5)*cs*.6,cy:y,r:cs*.06,fill:'#e8c44a'});return wait(i*80).then(()=>tween(600,p=>{c.setAttribute('cy',y-cs*.7*p);c.setAttribute('opacity',1-p);})).then(()=>c.remove());}));})); }
+    const [cx,cy]=cc(x,y),ret=mk('g',{}); mk('rect',{x:cx-cs*1.5,y:cy-cs*1.5,width:cs*3,height:cs*3,fill:'rgba(160,30,20,.18)',stroke:'#b3261e','stroke-width':3,'stroke-dasharray':'8 5'},ret);
+    mk('line',{x1:cx-cs*1.8,y1:cy,x2:cx+cs*1.8,y2:cy,stroke:'#b3261e','stroke-width':2},ret); mk('line',{x1:cx,y1:cy-cs*1.8,x2:cx,y2:cy+cs*1.8,stroke:'#b3261e','stroke-width':2},ret);
+    await tween(500,p=>ret.setAttribute('opacity',p<.5?p*2:1)); 
+    const cells=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<BW&&b<BH)cells.push([a,b]);} cells.sort(()=>Math.random()-.5);
+    await Promise.all(cells.map((c,i)=>wait(i*120).then(()=>fxShell(null,c,src)).then(()=>{shake(7,300);scorch(c[0],c[1]);})));
+    ret.remove(); }
+  if(f==='rep'){ const u=arg,[x,y,cs]=cc(u.x,u.y); const fl=mk('g',{}); mk('line',{x1:x+cs*.35,y1:y+cs*.4,x2:x+cs*.35,y2:y-cs*1.2,stroke:'#3b2a1a','stroke-width':3},fl);
+    const flag=mk('path',{fill:'#14110e',stroke:'#c0392b','stroke-width':1.5},fl);
+    await tween(900,p=>{const w=Math.sin(p*18)*cs*.08;flag.setAttribute('d',`M${x+cs*.35} ${y-cs*1.2} q${cs*.4} ${w} ${cs*.85} 0 l0 ${cs*.55} q${-cs*.45} ${-w} ${-cs*.85} 0Z`);fl.setAttribute('transform',`translate(0 ${(1-Math.min(1,p*3))*cs*.6})`);});
+    for(let i=0;i<3;i++){ const ring=mk('circle',{cx:x,cy:y,r:cs*.3,fill:'none',stroke:'#c0392b','stroke-width':4}); tween(450,p=>{ring.setAttribute('r',cs*(.3+.6*p));ring.setAttribute('opacity',1-p);}).then(()=>ring.remove()); await wait(120);}
+    const dir=side==='A'?1:-1; for(let i=0;i<7;i++){ const yy=y+(Math.random()-.5)*cs, l=mk('line',{stroke:'#7d1b12','stroke-width':2,opacity:.8}); tween(380,p=>{l.setAttribute('x1',x-dir*cs*(1.4-p));l.setAttribute('x2',x-dir*cs*(1.0-p*1.2));l.setAttribute('y1',yy);l.setAttribute('y2',yy);l.setAttribute('opacity',.8*(1-p));}).then(()=>l.remove()); }
+    const t=mk('text',{x,y:y-cs*.55,'text-anchor':'middle','font-size':cs*.55,'font-weight':900,fill:'#7d1b12',stroke:'#fbf3e0','stroke-width':1,'font-family':'LXGW WenKai TC,serif'}); t.textContent='衝！'; await tween(600,p=>{t.setAttribute('y',y-cs*.55-cs*.3*p);t.setAttribute('opacity',p<.6?1:(1-p)/.4);}); t.remove(); fl.remove(); }
+  if(f==='mil'){ const bx=$('#bbox').getBoundingClientRect(),ov=mk('rect',{x:0,y:0,width:bx.width,height:bx.height,fill:'#0d1a33'}); const mo=mk('circle',{cx:bx.width-50,cy:46,r:22,fill:'#f5e9a8'}),mc=mk('circle',{cx:bx.width-40,cy:40,r:20,fill:'#0d1a33'});
+    const torches=mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);return mk('circle',{cx:x,cy:y,r:cs*.55,fill:'url(#torch)'});});
+    if(!$('#fx defs')){ $('#fx').insertAdjacentHTML('afterbegin','<defs><radialGradient id="torch"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset=".5" stop-color="#ff8a2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>'); }
+    await tween(1300,p=>{const o=p<.3?p/.3*.62:p>.8?(1-p)/.2*.62:.62;ov.setAttribute('opacity',o);mo.setAttribute('opacity',o*1.6);mc.setAttribute('opacity',o*1.6);torches.forEach((t,i)=>t.setAttribute('opacity',(o*1.5)*(0.8+0.2*Math.sin(p*40+i))));});
+    ov.remove(); mo.remove(); mc.remove(); torches.forEach(t=>t.remove()); }
+  if(f==='abo'){ const srcs=[...new Set(r.hits.map(h=>h[2]))]; await Promise.all(srcs.map(u=>glowCell(u.x,u.y,'#2f6b2a',600)));
+    srcs.forEach(u=>{const [x,y,cs]=cc(u.x,u.y);for(let i=0;i<6;i++){const lf=mk('ellipse',{cx:x,cy:y,rx:cs*.08,ry:cs*.04,fill:i%2?'#4e7a2e':'#86a34a'});const a=Math.random()*Math.PI*2,rr=cs*(.4+Math.random()*.5);tween(700,p=>{lf.setAttribute('cx',x+Math.cos(a+p*3)*rr*p);lf.setAttribute('cy',y+Math.sin(a+p*3)*rr*p);lf.setAttribute('opacity',1-p);}).then(()=>lf.remove());}});
+    await Promise.all(r.hits.map(([t,k,u],i)=>wait(i*90).then(()=>Promise.all([fxArrow(u,t),wait(60).then(()=>fxArrow(u,t)),wait(120).then(()=>fxArrow(u,t))])))); }
+  if(f==='gen'){ await Promise.all(mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);const sh=mk('circle',{cx:x,cy:y,r:cs*.2,fill:'none',stroke:'#e8c44a','stroke-width':3});
+      tween(700,p=>{sh.setAttribute('r',cs*(.2+.35*p));sh.setAttribute('opacity',1-p*.6);}).then(()=>sh.remove());
+      return Promise.all([0,1,2,3,4,5].map(i=>{const c=mk('circle',{cx:x+(Math.random()-.5)*cs*.6,cy:y,r:cs*.07,fill:'#e8c44a',stroke:'#8a6a12','stroke-width':1});const vx=(Math.random()-.5)*cs*.8;return wait(i*70).then(()=>tween(700,p=>{c.setAttribute('cx',+c.getAttribute('cx')+vx*.02);c.setAttribute('cy',y-cs*.9*Math.sin(p*Math.PI)+cs*.3*p);c.setAttribute('opacity',1-p*p);})).then(()=>c.remove());}));})); }
   }catch(e){} }
 
 async function attackB(a,t){ await fxAttack(a,t); return new Promise(r=>{ const res=doAttack(B,a,t); drawB();
@@ -1946,14 +2037,25 @@ async function attackB(a,t){ await fxAttack(a,t); return new Promise(r=>{ const 
   if(res.burn){ toast('村庄在戰火中焚毀！'); fxSvg(); fxBurn(res.burn[0],res.burn[1]); setTimeout(()=>drawB(),530); }
   setTimeout(r,520); }); }
 let tileOn=true; try{tileOn=localStorage.getItem('yiwei_tiles')!=='0';}catch(e){}
-function applyTile(){ $('#board').classList.toggle('tiled',tileOn); $('#bbTile').textContent='地形圖：'+(tileOn?'開':'關'); }
+function setBoardImg(rid){ const bd=$('#board'); bd.style.backgroundImage=''; bd.classList.remove('photo');
+  if(typeof BF==='undefined'||!BF[rid]) return; const src=(window.BF_BASE||'bf/')+rid+'.webp',im=new Image();
+  im.onload=()=>{ if(B&&B.rid===rid){ bd.style.backgroundImage=`url(${src})`; applyTile(); } }; im.src=src; }
+function applyTile(){ const bd=$('#board'),has=!!bd.style.backgroundImage; bd.classList.toggle('photo',tileOn&&has); bd.classList.toggle('tiled',tileOn&&!has); $('#bbTile').textContent=(tileOn?'戰場圖':'地形格')+'（切換）'; }
 applyTile();
 $('#bbTile').onclick=()=>{ tileOn=!tileOn; try{localStorage.setItem('yiwei_tiles',tileOn?'1':'0');}catch(e){} applyTile(); };
+function unstack(B){ const occ=new Set(); B.u.forEach(u=>{ let k=u.x+','+u.y; if(!occ.has(k)&&TT[B.b[u.y][u.x]].c<99){occ.add(k);return;}
+  let best=null,bd=99; for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){ if(occ.has(x+','+y)||TT[B.b[y][x]].c>=99) continue; const d=Math.abs(x-u.x)*1.5+Math.abs(y-u.y); if(d<bd){bd=d;best=[x,y];} }
+  if(best){u.x=best[0];u.y=best[1];} occ.add(u.x+','+u.y); }); }
+async function roundKey(){ const r=keyCheck(B); if(!r) return false; const [x,y]=B.key;
+  if(r==='held'){ toast('攻方佔領要地！若下回合仍未奪回，守軍將潰散'); await fxBanner('要地告急',B.df,'若下回合結束仍被佔領，守軍潰散'); return false; }
+  toast('要地失守，守軍全線潰散！'); await fxBanner('要地陷落',B.army.f,'守軍全線潰散'); B.u.forEach(u=>{if(u.side==='D')u.tr=Math.round(u.tr*0.75);}); finishB(true); return true; }
+function battleIntro(B){ const ov=$('#bIntro'); if(!ov) return; ov.innerHTML=`<div class="bi-in"><div class="bi-t brush">${esc(B.lay?B.lay.name:RG[B.rid].n)}之役</div><div class="bi-s">${dateStr(G.turn).main}・天候 ${B.wx}</div>${B.lay?`<p>${esc(B.lay.note)}</p>`:''}<p class="bi-w">${WX[B.wx].d}</p><button class="btn pri" id="bIntroGo">開戰</button></div>`;
+  ov.classList.add('on'); $('#bIntroGo').onclick=()=>ov.classList.remove('on'); }
 $('#bbWait').onclick=()=>{if(B&&B.sel){B.sel.done=true;B.sel=null;drawB();}};
 $('#bbEnd').onclick=async()=>{ if(!B||B.busy) return; B.busy=true; B.sel=null;
   const other=B.ps==='A'?'D':'A';
-  if(B.ps==='A'){ await aiPhaseB('A',true); if(checkEndB())return; await aiPhaseB('D'); if(checkEndB())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); resetSide('A'); }
-  else { await aiPhaseB('D',true); if(checkEndB())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); await aiPhaseB('A'); if(checkEndB())return; resetSide('D'); }
+  if(B.ps==='A'){ await aiPhaseB('A',true); if(checkEndB())return; await aiPhaseB('D'); if(checkEndB())return; if(await roundKey())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); resetSide('A'); }
+  else { await aiPhaseB('D',true); if(checkEndB())return; if(await roundKey())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); await aiPhaseB('A'); if(checkEndB())return; resetSide('D'); }
   B.busy=false; drawB(); void other; };
 async function aiPhaseB(side,allyOnly){ B.busy=true; B.u.forEach(u=>{if(u.side===side&&(!allyOnly||u.ai)){u.mv=0;u.at=0;u.done=u.tr<=0;u.boost=1;}});
   if(!allyOnly){ const arg=tskAI(B,side); if(arg){ const f=sideF(B,side),r=tskUse(B,side,arg); toast(`${FACT[f].n}發動「${TSK[f].n}」：${r.m}`); await fxSkill(f,side,r,arg); showHits(r.hits); await new Promise(z=>setTimeout(z,450)); if(endState()!==null){B.busy=false;return;} } }
@@ -2093,6 +2195,10 @@ async function begin(f){
 }
 
 buildTitle();
+// 砲兵齊射瞄準預覽
+$('#board').addEventListener('mouseover',e=>{ if(!B||B.skMode!=='cell') return; const c=e.target.closest('.cell'); if(!c) return; const x=+c.dataset.x,y=+c.dataset.y;
+  $('#board').querySelectorAll('.cell.aim').forEach(el=>el.classList.remove('aim'));
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const el=$(`#board .cell[data-x="${x+dx}"][data-y="${y+dy}"]`);if(el)el.classList.add('aim');} });
 }
 
 </script>

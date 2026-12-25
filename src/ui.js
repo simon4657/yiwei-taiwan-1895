@@ -313,17 +313,22 @@ $('#bEnd').onclick=async()=>{
 
 // ---- 戰棋介面 ----
 let B=null;
+Object.defineProperty(window,'__B',{get:()=>B,configurable:true});
 function runTactical(army){
   return new Promise(resolve=>{
     const d=defForce(army.to),board=genBoard(army.to);
     const rA=[4,2,6,1,7,3,5,0,8],rD=[4,2,6,1,7,3,5,0,8],ca=RG[army.to].ter==='coast'?1:0,cd=RG[army.to].ter==='city'?12:13;
-    const A=mkUnits('A',army.f,army.troops,army.gens,ca,board,null,rA,(army.aux||[]).length?3:4);
-    (army.aux||[]).forEach((x,i)=>A.push(...mkUnits('A',x.f,x.troops,x.gens,ca+1,board,i,rA,2)));
-    const Dd=mkUnits('D',d.f,d.troops,d.gens,cd,board,null,rD,(army.daux||[]).length?3:4);
-    (army.daux||[]).forEach((x,i)=>Dd.push(...mkUnits('D',x.f,x.troops,x.gens,cd-1,board,i,rD,2)));
-    B={fort:G.r[army.to].def,burned:0,vd:{},b:board,u:[...A,...Dd],round:1,ps:army.f===G.player?'A':'D',hold:RG[army.to].ter==='city',sel:null,army,resolve,startA:army.troops,startD:d.troops,df:d.f,busy:false};
+    const A=mkUnits('A',army.f,army.troops,army.gens,ca,board,null,rA,(army.aux||[]).length?6:8);
+    (army.aux||[]).forEach((x,i)=>A.push(...mkUnits('A',x.f,x.troops,x.gens,ca+1,board,i,rA,3)));
+    const Dd=mkUnits('D',d.f,d.troops,d.gens,cd,board,null,rD,(army.daux||[]).length?6:8);
+    (army.daux||[]).forEach((x,i)=>Dd.push(...mkUnits('D',x.f,x.troops,x.gens,cd-1,board,i,rD,3)));
+    B={fort:G.r[army.to].def,burned:0,vd:{},b:board,u:[...A,...Dd],round:1,ps:army.f===G.player?'A':'D',hold:RG[army.to].ter==='city',sel:null,army,resolve,startA:army.troops,startD:d.troops,df:d.f,busy:false,
+      rid:army.to,wx:pickWeather(army.to),key:keyTile(board),keyHeld:0,lay:(typeof BF!=='undefined'&&BF[army.to])||null};
+    { let wc=99; board.forEach(r=>r.forEach((c,x)=>{if(c==='W'||c==='G')wc=Math.min(wc,x);})); B.zc=wc<99?wc+1:11; }
+    unstack(B);
     B.u.forEach(u=>{if(u.side==='D'&&G.r[army.to].def>0){u.max=u.tr;}});
-    $('#btitle').textContent=`${RG[army.to].n}之役`;
+    $('#btitle').textContent=B.lay?`${B.lay.name}之役`:`${RG[army.to].n}之役`; setBoardImg(army.to);
+    battleIntro(B);
     $('#battle').classList.add('on'); B.used={};B.buff={}; updTsk();
     if(B.ps==='D'){ aiPhaseB('A').then(()=>{ if(!checkEndB()) {resetSide('D');drawB();} }); } else {resetSide('A');}
     B.startA=sideTotal(B,'A');B.startD=sideTotal(B,'D');
@@ -336,16 +341,22 @@ function uLabel(u){return u.g?GD[u.g].n[0]:UT[u.k].n[0];}
 function drawB(hiMv=[],hiTg=[]){
   const bd=$('#board');let h='';
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const c=B.b[y][x];const mv=hiMv.some(([a,b])=>a===x&&b===y),tg=hiTg.some(t=>t.x===x&&t.y===y);
-    const u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y);
-    h+=`<div class="cell ${c}${mv?' mv':''}${tg?' tg':''}" data-x="${x}" data-y="${y}" title="${TT[c].n}${TT[c].d?'・防禦'+(TT[c].d>0?'+':'')+Math.round(TT[c].d*100)+'%':''}${TT[c].c<99?'・移動消耗'+TT[c].c:'・無法通行'}">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟'}[c])}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
+    const u=B.u.find(o=>o.tr>0&&o.x===x&&o.y===y),isKey=B.key&&B.key[0]===x&&B.key[1]===y;
+    const tip=`${TT[c].n}${TT[c].d?'・防禦'+(TT[c].d>0?'+':'')+Math.round(TT[c].d*100)+'%':''}${TT[c].c<99?'・移動消耗'+TT[c].c:''}${TFX[c]?'・'+TFX[c]:''}${isKey?'・【要地】攻方連續佔領兩回合，守軍潰散':''}`;
+    const bf=u&&B.buff&&B.buff[u.side]&&B.round<=B.buff[u.side].until?B.buff[u.side]:null;
+    const sc=B.scorch&&B.scorch[x+','+y]>=B.round;
+    h+=`<div class="cell ${c}${sc?' scorch':''}${mv?' mv':''}${tg?' tg':''}${isKey?' key':''}" data-x="${x}" data-y="${y}" title="${tip}"><span class="tl">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟',D:'田',B:'橋',G:'門',C:'砲',A:'沙',Z:'崖',O:'塘'}[c])}</span>${isKey?'<i class="kflag" aria-hidden="true"></i>':''}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}${u.boost>1?' charge':''}${bf&&bf.atk?' b-atk':''}${bf&&bf.def?' b-def':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
   bd.innerHTML=h;
-  $('#bround').textContent=`第 ${B.round} ／ 12 回合`;
+  $('#bround').textContent=`第 ${B.round} ／ 12 回合・${B.wx}${B.keyHeld?'・要地失守'+B.keyHeld+'/2':''}`;
   const side=s=>B.u.filter(u=>u.side===s).map(u=>`<div class="ul">${seal(u.f)}${esc(u.g?GD[u.g].n:'無名將校')}<small style="color:var(--ink3)">${UT[u.k].n}${u.ai&&u.side===B.ps?'・盟軍':''}</small><span>${u.tr>0?u.tr.toLocaleString():'潰散'}</span></div>`).join('');
   const s=B.sel;
   $('#bside').innerHTML=`<div class="card"><b class="brush">攻方・${FACT[B.army.f].n}</b>${side('A')}</div><div class="card"><b class="brush">守方・${FACT[B.df].n}</b>${side('D')}</div>
    ${s?(()=>{const c=B.b[s.y][s.x],fm=fortMul(B,s);return `<div class="card"><b>${esc(s.g?GD[s.g].n:'無名將校')}</b>・${UT[s.k].n}<br>移動${UT[s.k].mv}・射程${rgOf(s,B)}${rgOf(s,B)>UT[s.k].rg?'（高地+1）':''}・攻${UT[s.k].at}・防${UT[s.k].df}<br>所在：${TT[c].n}（地形防禦${TT[c].d>=0?'+':''}${Math.round(TT[c].d*100)}%${fm>1?`、城防+${Math.round((fm-1)*100)}%`:''}${HGT[c]?`、高度${HGT[c]}`:''}）${c==='T'?'<br>村庄補給：每回合回復兵力5%':''}</div>`;})():''}
    <div class="card"><b>戰術特技</b><br>${['A','D'].map(sd=>{const f=sideF(B,sd);return `${seal(f)} ${TSK[f].n}${B.used&&B.used[sd]?'（已用）':''}：${TSK[f].d}`;}).join('<br>')}</div>
-   <div class="card"><b>戰場</b>　${RG[B.army.to].n}・城防 ${B.fort}<br>守方在城牆格防禦+${Math.round(B.fort/1.5)}%、在防區（右側第11列起）防禦+${Math.round(B.fort/3)}%。<br>高地（丘陵、城牆高1，山高2）攻擊低處每高一級傷害+15%，仰攻-12%；射擊部隊站在高地射程+1。<br>村庄可補給，遭受重創會焚毀${B.burned?`（已焚毀${B.burned}處，戰後地方開發與民心下降）`:''}。</div>
+   <div class="card"><b>戰場</b>　${B.lay?esc(B.lay.name):RG[B.army.to].n}・城防 ${B.fort}・天候 <b>${B.wx}</b>（${WX[B.wx].d}）${B.lay?`<br><small style="color:var(--ink3)">${esc(B.lay.note)}</small>`:''}
+   <br>守方在城牆、城門、砲台格防禦+${Math.round(B.fort/1.5)}%，在防區（第${B.zc+1}列起）防禦+${Math.round(B.fort/3)}%。高處攻低處每級+15%，仰攻-12%；射擊部隊在高地射程+1。
+   <br><b>要地</b>（旗幟格）：攻方連續兩回合佔領，守軍潰散；佔領期間攻方攻擊+10%。
+   <br>${[...new Set(B.b.flat())].filter(c=>TFX[c]).map(c=>`${TT[c].n}：${TFX[c]}`).join('<br>')}${B.burned?`<br>已焚毀村庄${B.burned}處，戰後地方開發與民心下降。`:''}</div>
    <div class="card hint" style="margin:0">點選我方單位→藍格移動→紅格攻擊。盟軍（虛線框）由電腦指揮，在你結束行動後行動。相鄰為近戰（敵方反擊），隔格為射擊（無反擊）。林、丘、城牆提供防禦。己方兵力低於兩成即潰敗；12回合內未分勝負，守方獲勝。</div>`;
 }
 $('#board').addEventListener('click',e=>{
@@ -365,7 +376,7 @@ function updTsk(){ if(!B) return; const f=sideF(B,B.ps),w=tskCan(B,B.ps),b=$('#b
 $('#bbSk').onclick=()=>{ if(!B||B.busy) return; const f=sideF(B,B.ps),t=TSK[f]; if(tskCan(B,B.ps)) return;
   if(!t.tgt){ const r=tskUse(B,B.ps); toast(`「${t.n}」：${r.m}`); B.busy=true; fxSkill(f,B.ps,r).then(()=>{ B.busy=false; showHits(r.hits); if(!checkEndB()){updTsk();drawB();} }); return; }
   B.skMode=t.tgt; toast(t.tgt==='cell'?'請點選砲擊中心格（3×3範圍）':'請點選要衝鋒的我方單位'); };
-function showSel(){const s=B.sel;drawB(s.mv?[]:reach(B,s),s.at?[]:targets(B,s));}
+function showSel(){const s=B&&B.sel; if(!s) return;drawB(s.mv?[]:reach(B,s),s.at?[]:targets(B,s));}
 
 // ---- 戰棋動畫 ----
 const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -405,17 +416,40 @@ async function fxMelee(A,T){ const [x1,y1,cs]=cc(A.x,A.y),[x2,y2]=cc(T.x,T.y),el
 async function fxAttack(A,T){ if(!$('#battle').classList.contains('on')) return; fxSvg(); const d=dist(A,T);
   try{ if(d<=1) await fxMelee(A,T); else if(A.k==='jpA') await fxShell(A,T); else if(A.f==='abo') await fxArrow(A,T); else await fxShot(A,T); }catch(e){} }
 async function fxBurn(x,y){ const [cx,cy,cs]=cc(x,y); for(let i=0;i<6;i++){ const f=mk('ellipse',{cx:cx+(Math.random()-.5)*cs*.6,cy:cy+cs*.2,rx:cs*.1,ry:cs*.18,fill:i%2?'#ff7a1a':'#ffcc33'}); tween(600,p=>{f.setAttribute('cy',cy+cs*.2-cs*.5*p);f.setAttribute('opacity',1-p);}).then(()=>f.remove()); await wait(60);} await wait(300); }
+// ---- 戰術特技演出 ----
+function shake(px,ms){ const el=$('#bbox'); if(RM||!el.animate) return; const k=[];for(let i=0;i<8;i++)k.push({transform:`translate(${(Math.random()-.5)*px*2}px,${(Math.random()-.5)*px*2}px)`});k.push({transform:'none'}); el.animate(k,{duration:ms||420}); }
+async function fxBanner(title,f,sub){ const bx=$('#bbox'); if(!bx) return; const d=document.createElement('div'); d.className='cutin'; d.style.setProperty('--fc',fcol(f));
+  d.innerHTML=`<div class="ci-band"></div><div class="ci-seal">${esc(FACT[f].n[0])}</div><div class="ci-t brush">${esc(title)}</div>${sub?`<div class="ci-s">${esc(sub)}</div>`:''}`; bx.appendChild(d);
+  await wait(RM?300:1050); d.classList.add('out'); await wait(RM?0:260); d.remove(); }
+function scorch(x,y){ const c=$(`#board .cell[data-x="${x}"][data-y="${y}"]`); B.scorch=B.scorch||{}; B.scorch[x+','+y]=B.round+1; if(c) c.classList.add('scorch'); }
+function glowCell(x,y,col,ms){ const [cx,cy,cs]=cc(x,y),r=mk('rect',{x:cx-cs/2,y:cy-cs/2,width:cs,height:cs,fill:col,opacity:0}); return tween(ms||500,p=>r.setAttribute('opacity',Math.sin(p*Math.PI)*.55)).then(()=>r.remove()); }
 async function fxSkill(f,side,r,arg){ if(!$('#battle').classList.contains('on')) return; fxSvg(); const mine=B.u.filter(u=>u.side===side&&u.tr>0);
   try{
+  await fxBanner(TSK[f].n,f,{jp:'三乘三範圍砲擊',rep:'黑旗所指，一往無前',mil:'月黑風高，趁夜突襲',abo:'山林即是獵場',gen:'散財犒軍，眾志成城'}[f]); fxSvg();
   if(f==='jp'){ const [x,y]=arg,bx=$('#bbox').getBoundingClientRect(),cs=cc(0,0)[2]; const src=side==='A'?[-cs,cc(0,y)[1]-cs*2,cs]:[bx.width+cs,cc(BW-1,y)[1]-cs*2,cs];
-    const cells=[[x,y],[x-1,y-1],[x+1,y+1],[x+1,y-1],[x-1,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<BW&&b<BH);
-    await Promise.all(cells.map((c,i)=>wait(i*110).then(()=>fxShell(null,c,src)))); }
-  if(f==='rep'){ const u=arg,[x,y,cs]=cc(u.x,u.y); for(let i=0;i<3;i++){ const ring=mk('circle',{cx:x,cy:y,r:cs*.3,fill:'none',stroke:'#c0392b','stroke-width':4}); tween(450,p=>{ring.setAttribute('r',cs*(.3+.5*p));ring.setAttribute('opacity',1-p);}).then(()=>ring.remove()); await wait(140);} 
-    const t=mk('text',{x,y:y-cs*.55,'text-anchor':'middle','font-size':cs*.45,'font-weight':900,fill:'#7d1b12','font-family':'LXGW WenKai TC,serif'}); t.textContent='衝！'; await tween(600,p=>{t.setAttribute('y',y-cs*.55-cs*.3*p);t.setAttribute('opacity',p<.6?1:(1-p)/.4);}); t.remove(); }
-  if(f==='mil'){ const bx=$('#bbox').getBoundingClientRect(),ov=mk('rect',{x:0,y:0,width:bx.width,height:bx.height,fill:'#0d1a33'}); const mo=mk('text',{x:bx.width-40,y:50,'font-size':40,fill:'#f5e9a8'}); mo.textContent='☾';
-    await tween(900,p=>{const o=p<.4?p/.4*.5:p>.75?(1-p)/.25*.5:.5;ov.setAttribute('opacity',o);mo.setAttribute('opacity',o*2);}); ov.remove(); mo.remove(); }
-  if(f==='abo'){ await Promise.all(r.hits.map(([t,k,u],i)=>wait(i*90).then(()=>fxArrow(u,t)))); }
-  if(f==='gen'){ await Promise.all(mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);return Promise.all([0,1,2,3].map(i=>{const c=mk('circle',{cx:x+(Math.random()-.5)*cs*.6,cy:y,r:cs*.06,fill:'#e8c44a'});return wait(i*80).then(()=>tween(600,p=>{c.setAttribute('cy',y-cs*.7*p);c.setAttribute('opacity',1-p);})).then(()=>c.remove());}));})); }
+    const [cx,cy]=cc(x,y),ret=mk('g',{}); mk('rect',{x:cx-cs*1.5,y:cy-cs*1.5,width:cs*3,height:cs*3,fill:'rgba(160,30,20,.18)',stroke:'#b3261e','stroke-width':3,'stroke-dasharray':'8 5'},ret);
+    mk('line',{x1:cx-cs*1.8,y1:cy,x2:cx+cs*1.8,y2:cy,stroke:'#b3261e','stroke-width':2},ret); mk('line',{x1:cx,y1:cy-cs*1.8,x2:cx,y2:cy+cs*1.8,stroke:'#b3261e','stroke-width':2},ret);
+    await tween(500,p=>ret.setAttribute('opacity',p<.5?p*2:1)); 
+    const cells=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<BW&&b<BH)cells.push([a,b]);} cells.sort(()=>Math.random()-.5);
+    await Promise.all(cells.map((c,i)=>wait(i*120).then(()=>fxShell(null,c,src)).then(()=>{shake(7,300);scorch(c[0],c[1]);})));
+    ret.remove(); }
+  if(f==='rep'){ const u=arg,[x,y,cs]=cc(u.x,u.y); const fl=mk('g',{}); mk('line',{x1:x+cs*.35,y1:y+cs*.4,x2:x+cs*.35,y2:y-cs*1.2,stroke:'#3b2a1a','stroke-width':3},fl);
+    const flag=mk('path',{fill:'#14110e',stroke:'#c0392b','stroke-width':1.5},fl);
+    await tween(900,p=>{const w=Math.sin(p*18)*cs*.08;flag.setAttribute('d',`M${x+cs*.35} ${y-cs*1.2} q${cs*.4} ${w} ${cs*.85} 0 l0 ${cs*.55} q${-cs*.45} ${-w} ${-cs*.85} 0Z`);fl.setAttribute('transform',`translate(0 ${(1-Math.min(1,p*3))*cs*.6})`);});
+    for(let i=0;i<3;i++){ const ring=mk('circle',{cx:x,cy:y,r:cs*.3,fill:'none',stroke:'#c0392b','stroke-width':4}); tween(450,p=>{ring.setAttribute('r',cs*(.3+.6*p));ring.setAttribute('opacity',1-p);}).then(()=>ring.remove()); await wait(120);}
+    const dir=side==='A'?1:-1; for(let i=0;i<7;i++){ const yy=y+(Math.random()-.5)*cs, l=mk('line',{stroke:'#7d1b12','stroke-width':2,opacity:.8}); tween(380,p=>{l.setAttribute('x1',x-dir*cs*(1.4-p));l.setAttribute('x2',x-dir*cs*(1.0-p*1.2));l.setAttribute('y1',yy);l.setAttribute('y2',yy);l.setAttribute('opacity',.8*(1-p));}).then(()=>l.remove()); }
+    const t=mk('text',{x,y:y-cs*.55,'text-anchor':'middle','font-size':cs*.55,'font-weight':900,fill:'#7d1b12',stroke:'#fbf3e0','stroke-width':1,'font-family':'LXGW WenKai TC,serif'}); t.textContent='衝！'; await tween(600,p=>{t.setAttribute('y',y-cs*.55-cs*.3*p);t.setAttribute('opacity',p<.6?1:(1-p)/.4);}); t.remove(); fl.remove(); }
+  if(f==='mil'){ const bx=$('#bbox').getBoundingClientRect(),ov=mk('rect',{x:0,y:0,width:bx.width,height:bx.height,fill:'#0d1a33'}); const mo=mk('circle',{cx:bx.width-50,cy:46,r:22,fill:'#f5e9a8'}),mc=mk('circle',{cx:bx.width-40,cy:40,r:20,fill:'#0d1a33'});
+    const torches=mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);return mk('circle',{cx:x,cy:y,r:cs*.55,fill:'url(#torch)'});});
+    if(!$('#fx defs')){ $('#fx').insertAdjacentHTML('afterbegin','<defs><radialGradient id="torch"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset=".5" stop-color="#ff8a2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>'); }
+    await tween(1300,p=>{const o=p<.3?p/.3*.62:p>.8?(1-p)/.2*.62:.62;ov.setAttribute('opacity',o);mo.setAttribute('opacity',o*1.6);mc.setAttribute('opacity',o*1.6);torches.forEach((t,i)=>t.setAttribute('opacity',(o*1.5)*(0.8+0.2*Math.sin(p*40+i))));});
+    ov.remove(); mo.remove(); mc.remove(); torches.forEach(t=>t.remove()); }
+  if(f==='abo'){ const srcs=[...new Set(r.hits.map(h=>h[2]))]; await Promise.all(srcs.map(u=>glowCell(u.x,u.y,'#2f6b2a',600)));
+    srcs.forEach(u=>{const [x,y,cs]=cc(u.x,u.y);for(let i=0;i<6;i++){const lf=mk('ellipse',{cx:x,cy:y,rx:cs*.08,ry:cs*.04,fill:i%2?'#4e7a2e':'#86a34a'});const a=Math.random()*Math.PI*2,rr=cs*(.4+Math.random()*.5);tween(700,p=>{lf.setAttribute('cx',x+Math.cos(a+p*3)*rr*p);lf.setAttribute('cy',y+Math.sin(a+p*3)*rr*p);lf.setAttribute('opacity',1-p);}).then(()=>lf.remove());}});
+    await Promise.all(r.hits.map(([t,k,u],i)=>wait(i*90).then(()=>Promise.all([fxArrow(u,t),wait(60).then(()=>fxArrow(u,t)),wait(120).then(()=>fxArrow(u,t))])))); }
+  if(f==='gen'){ await Promise.all(mine.map(u=>{const [x,y,cs]=cc(u.x,u.y);const sh=mk('circle',{cx:x,cy:y,r:cs*.2,fill:'none',stroke:'#e8c44a','stroke-width':3});
+      tween(700,p=>{sh.setAttribute('r',cs*(.2+.35*p));sh.setAttribute('opacity',1-p*.6);}).then(()=>sh.remove());
+      return Promise.all([0,1,2,3,4,5].map(i=>{const c=mk('circle',{cx:x+(Math.random()-.5)*cs*.6,cy:y,r:cs*.07,fill:'#e8c44a',stroke:'#8a6a12','stroke-width':1});const vx=(Math.random()-.5)*cs*.8;return wait(i*70).then(()=>tween(700,p=>{c.setAttribute('cx',+c.getAttribute('cx')+vx*.02);c.setAttribute('cy',y-cs*.9*Math.sin(p*Math.PI)+cs*.3*p);c.setAttribute('opacity',1-p*p);})).then(()=>c.remove());}));})); }
   }catch(e){} }
 
 async function attackB(a,t){ await fxAttack(a,t); return new Promise(r=>{ const res=doAttack(B,a,t); drawB();
@@ -425,14 +459,25 @@ async function attackB(a,t){ await fxAttack(a,t); return new Promise(r=>{ const 
   if(res.burn){ toast('村庄在戰火中焚毀！'); fxSvg(); fxBurn(res.burn[0],res.burn[1]); setTimeout(()=>drawB(),530); }
   setTimeout(r,520); }); }
 let tileOn=true; try{tileOn=localStorage.getItem('yiwei_tiles')!=='0';}catch(e){}
-function applyTile(){ $('#board').classList.toggle('tiled',tileOn); $('#bbTile').textContent='地形圖：'+(tileOn?'開':'關'); }
+function setBoardImg(rid){ const bd=$('#board'); bd.style.backgroundImage=''; bd.classList.remove('photo');
+  if(typeof BF==='undefined'||!BF[rid]) return; const src=(window.BF_BASE||'bf/')+rid+'.webp',im=new Image();
+  im.onload=()=>{ if(B&&B.rid===rid){ bd.style.backgroundImage=`url(${src})`; applyTile(); } }; im.src=src; }
+function applyTile(){ const bd=$('#board'),has=!!bd.style.backgroundImage; bd.classList.toggle('photo',tileOn&&has); bd.classList.toggle('tiled',tileOn&&!has); $('#bbTile').textContent=(tileOn?'戰場圖':'地形格')+'（切換）'; }
 applyTile();
 $('#bbTile').onclick=()=>{ tileOn=!tileOn; try{localStorage.setItem('yiwei_tiles',tileOn?'1':'0');}catch(e){} applyTile(); };
+function unstack(B){ const occ=new Set(); B.u.forEach(u=>{ let k=u.x+','+u.y; if(!occ.has(k)&&TT[B.b[u.y][u.x]].c<99){occ.add(k);return;}
+  let best=null,bd=99; for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){ if(occ.has(x+','+y)||TT[B.b[y][x]].c>=99) continue; const d=Math.abs(x-u.x)*1.5+Math.abs(y-u.y); if(d<bd){bd=d;best=[x,y];} }
+  if(best){u.x=best[0];u.y=best[1];} occ.add(u.x+','+u.y); }); }
+async function roundKey(){ const r=keyCheck(B); if(!r) return false; const [x,y]=B.key;
+  if(r==='held'){ toast('攻方佔領要地！若下回合仍未奪回，守軍將潰散'); await fxBanner('要地告急',B.df,'若下回合結束仍被佔領，守軍潰散'); return false; }
+  toast('要地失守，守軍全線潰散！'); await fxBanner('要地陷落',B.army.f,'守軍全線潰散'); B.u.forEach(u=>{if(u.side==='D')u.tr=Math.round(u.tr*0.75);}); finishB(true); return true; }
+function battleIntro(B){ const ov=$('#bIntro'); if(!ov) return; ov.innerHTML=`<div class="bi-in"><div class="bi-t brush">${esc(B.lay?B.lay.name:RG[B.rid].n)}之役</div><div class="bi-s">${dateStr(G.turn).main}・天候 ${B.wx}</div>${B.lay?`<p>${esc(B.lay.note)}</p>`:''}<p class="bi-w">${WX[B.wx].d}</p><button class="btn pri" id="bIntroGo">開戰</button></div>`;
+  ov.classList.add('on'); $('#bIntroGo').onclick=()=>ov.classList.remove('on'); }
 $('#bbWait').onclick=()=>{if(B&&B.sel){B.sel.done=true;B.sel=null;drawB();}};
 $('#bbEnd').onclick=async()=>{ if(!B||B.busy) return; B.busy=true; B.sel=null;
   const other=B.ps==='A'?'D':'A';
-  if(B.ps==='A'){ await aiPhaseB('A',true); if(checkEndB())return; await aiPhaseB('D'); if(checkEndB())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); resetSide('A'); }
-  else { await aiPhaseB('D',true); if(checkEndB())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); await aiPhaseB('A'); if(checkEndB())return; resetSide('D'); }
+  if(B.ps==='A'){ await aiPhaseB('A',true); if(checkEndB())return; await aiPhaseB('D'); if(checkEndB())return; if(await roundKey())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); resetSide('A'); }
+  else { await aiPhaseB('D',true); if(checkEndB())return; if(await roundKey())return; B.round++; if(B.round>12){finishB(false);return;} showHeal(supplyB(B)); await aiPhaseB('A'); if(checkEndB())return; resetSide('D'); }
   B.busy=false; drawB(); void other; };
 async function aiPhaseB(side,allyOnly){ B.busy=true; B.u.forEach(u=>{if(u.side===side&&(!allyOnly||u.ai)){u.mv=0;u.at=0;u.done=u.tr<=0;u.boost=1;}});
   if(!allyOnly){ const arg=tskAI(B,side); if(arg){ const f=sideF(B,side),r=tskUse(B,side,arg); toast(`${FACT[f].n}發動「${TSK[f].n}」：${r.m}`); await fxSkill(f,side,r,arg); showHits(r.hits); await new Promise(z=>setTimeout(z,450)); if(endState()!==null){B.busy=false;return;} } }
@@ -572,4 +617,8 @@ async function begin(f){
 }
 
 buildTitle();
+// 砲兵齊射瞄準預覽
+$('#board').addEventListener('mouseover',e=>{ if(!B||B.skMode!=='cell') return; const c=e.target.closest('.cell'); if(!c) return; const x=+c.dataset.x,y=+c.dataset.y;
+  $('#board').querySelectorAll('.cell.aim').forEach(el=>el.classList.remove('aim'));
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const el=$(`#board .cell[data-x="${x+dx}"][data-y="${y+dy}"]`);if(el)el.classList.add('aim');} });
 }
