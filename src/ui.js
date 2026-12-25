@@ -35,13 +35,17 @@ function buildBase(svg,small){
   const defs=el('defs',{},svg);
   const cp=el('clipPath',{id:svg.id+'clip'},defs); el('path',{d:poly(OUTLINE)},cp); el('path',{d:poly(PENGHU)},cp);
   const f=el('filter',{id:svg.id+'rough'},defs); el('feTurbulence',{type:'fractalNoise',baseFrequency:'.035',numOctaves:2,seed:3},f); el('feDisplacementMap',{in:'SourceGraphic',scale:5},f);
+  // 立體地形底圖（Blender 算繪，與投影對齊）；載入失敗時退回手繪填色
+  const relief=el('image',{x:0,y:0,width:1080,height:1440,preserveAspectRatio:'none',class:'tw-relief'},svg);
+  relief.addEventListener('load',()=>svg.classList.add('relief')); relief.addEventListener('error',()=>{relief.remove();svg.classList.remove('relief');});
+  relief.setAttribute('href',(window.MAP_BASE||'map/')+'taiwan.webp');
   // 海岸暈染
-  [poly(OUTLINE),poly(PENGHU)].forEach(d=>{el('path',{d,fill:'none',stroke:'rgba(60,90,80,.18)','stroke-width':26,'stroke-linejoin':'round'},svg);el('path',{d,fill:'#efe3c2',stroke:'none'},svg);});
-  el('image',{id:svg.id+'terr',x:0,y:0,width:1080,height:1440,preserveAspectRatio:'none','clip-path':`url(#${svg.id}clip)`,style:'image-rendering:auto'},svg);
+  [poly(OUTLINE),poly(PENGHU)].forEach(d=>{el('path',{d,fill:'none',stroke:'rgba(60,90,80,.18)','stroke-width':26,'stroke-linejoin':'round',class:'tw-fb'},svg);el('path',{d,fill:'#efe3c2',stroke:'none',class:'tw-fb'},svg);});
+  el('image',{id:svg.id+'terr',class:'tw-terr',x:0,y:0,width:1080,height:1440,preserveAspectRatio:'none','clip-path':`url(#${svg.id}clip)`,style:'image-rendering:auto'},svg);
   const ink=el('g',{filter:`url(#${svg.id}rough)`},svg);
   [poly(OUTLINE),poly(PENGHU)].forEach(d=>el('path',{d,fill:'none',stroke:'#2b2016','stroke-width':3.2,'stroke-linejoin':'round'},ink));
   // 山脈
-  const mg=el('g',{},svg);
+  const mg=el('g',{class:'tw-fb'},svg);
   const chain=[[121.38,24.75],[121.33,24.56],[121.25,24.35],[121.16,24.03],[121.08,23.75],[120.99,23.45],[120.92,23.15],[120.85,22.85],[120.76,22.42],[120.8,22.2]];
   for(let i=0;i<chain.length-1;i++)for(let t=0;t<1;t+=0.34){const lo=chain[i][0]+(chain[i+1][0]-chain[i][0])*t,la=chain[i][1]+(chain[i+1][1]-chain[i][1])*t;
     peaks(mg,PX(lo)+((i*37+t*90)%30-15),PY(la)+((i*23)%20-10),17); peaks(mg,PX(lo)+38,PY(la)+22,12); peaks(mg,PX(lo)-34,PY(la)+18,11);}
