@@ -1,6 +1,7 @@
 // ===== 介面 =====
 {
 const $=s=>document.querySelector(s);
+try{pzDefs();}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NS='http://www.w3.org/2000/svg';
 const fcol=f=>FACT[f]?FACT[f].c:'#8a8172';
@@ -115,7 +116,7 @@ $('#bLog').onclick=()=>modal(`<h2 class="brush">戰報與紀事</h2><div style="
 function meter(v,c){return `<div class="meter"><i style="width:${clamp(v,0,100)}%;background:${c||'var(--ink2)'}"></i></div>`;}
 const loyTxt=id=>{const v=gLoy(id);return `<span style="color:${v<40?'var(--seal)':v<60?'#8a6a1a':'var(--mil)'};font-weight:600">忠${v}</span>`;};
 const stTxt=(id,k)=>{const v=stat(id,k),b=GD[id][k];return v>b?`<b style="color:#7a4a00">${v}</b>`:String(v);};
-function genRow(id,extra=''){const g=GD[id],it=G.g[id].it||[];return `<button class="gl" data-gen="${id}">${seal(G.g[id].f)}<b>${esc(g.n)}</b>${g.sk?`<small>【${esc(g.sk)}】</small>`:''}${it.length?`<small title="${esc(it.map(k=>ITEMS[k].n).join('、'))}" style="color:#7a4a00">◆${it.length}</small>`:''}<span class="st">統${stTxt(id,'L')} 武${stTxt(id,'W')} 智${stTxt(id,'I')} 望${stTxt(id,'F')}${G.g[id].st==='act'?' '+loyTxt(id):''}${extra}</span></button>`;}
+function genRow(id,extra=''){const g=GD[id],it=G.g[id].it||[];return `<button class="gl" data-gen="${id}">${portrait(id,34)}${seal(G.g[id].f)}<b>${esc(g.n)}</b>${g.sk?`<small>【${esc(g.sk)}】</small>`:''}${it.length?`<small title="${esc(it.map(k=>ITEMS[k].n).join('、'))}" style="color:#7a4a00">◆${it.length}</small>`:''}<span class="st">統${stTxt(id,'L')} 武${stTxt(id,'W')} 智${stTxt(id,'I')} 望${stTxt(id,'F')}${G.g[id].st==='act'?' '+loyTxt(id):''}${extra}</span></button>`;}
 function renderPanel(){
   const p=G.player,P=$('#panel');
   if(UI.mode){ const from=RG[UI.from];
@@ -167,7 +168,7 @@ function renderPanel(){
 }
 let genBack=null;
 function showGen(id,back){ const g=GD[id],s=G.g[id]; if(back!==undefined) genBack=back;
-  const pr=modal(`${genBack?'<button class="btn" id="genBack" style="min-height:36px;margin-bottom:8px">← 返回列表</button>':''}<div class="rh">${seal(s.f)}<h2 class="brush">${esc(g.n)}</h2></div><div class="meta">${FACT[s.f].n}${g.sk?'・特技【'+esc(g.sk)+'】':''}・${{act:'在職',free:'在野',dead:'已故',gone:'離台／退場',wait:'未登場',march:'行軍中',travel:'在途'}[s.st]}${s.loc?'・'+RG[s.loc].n:''}</div></div>
+  const pr=modal(`${genBack?'<button class="btn" id="genBack" style="min-height:36px;margin-bottom:8px">← 返回列表</button>':''}<div class="pzbig">${portrait(id,120)}</div><div class="rh">${seal(s.f)}<h2 class="brush">${esc(g.n)}</h2></div><div class="meta">${FACT[s.f].n}${g.sk?'・特技【'+esc(g.sk)+'】':''}・${{act:'在職',free:'在野',dead:'已故',gone:'離台／退場',wait:'未登場',march:'行軍中',travel:'在途'}[s.st]}${s.loc?'・'+RG[s.loc].n:''}</div></div>
    <div class="stats" style="grid-template-columns:3em 1fr 2.5em">${['L','W','I','F'].map(k=>`<span>${{L:'統率',W:'武勇',I:'智略',F:'聲望'}[k]}</span>${meter(stat(id,k))}<span class="num">${stTxt(id,k)}</span>`).join('')}${s.st==='act'?`<span>忠誠</span>${meter(gLoy(id),gLoy(id)<40?'#a8322a':'#3d6b3a')}<span class="num">${gLoy(id)}</span>`:''}</div>
    ${(s.it||[]).length?`<h4 class="sub brush">寶物</h4>${s.it.map(k=>`<div class="gl"><b>${esc(ITEMS[k].n)}</b><small>${itemTxt(k)}</small>${s.f===G.player&&s.st==='act'?`<span class="st"><button class="btn" data-unq="${k}" style="min-height:32px;padding:2px 10px">收回</button></span>`:''}</div>`).join('')}`:''}
    ${s.st==='travel'?`<p class="note">正前往${RG[s.dest].n}，預計第${s.eta+1}回合抵達。</p>`:''}
@@ -189,7 +190,7 @@ function mapPick(id){
     if(UI.mode==='attack') attackDialog(UI.from,id); else moveDialog(UI.from,id); return; }
   UI.sel=UI.sel===id?null:id; render();
 }
-function genChecks(ids,max){return ids.map(i=>`<label class="chk"><input type="checkbox" value="${i}" ${''}>${seal(G.g[i].f)} ${esc(GD[i].n)} <small style="color:var(--ink3)">統${stat(i,'L')} 武${stat(i,'W')}${GD[i].sk?' 【'+esc(GD[i].sk)+'】':''}</small></label>`).join('')||'<p class="hint">此地沒有人物可隨行，部隊由無名將校率領。</p>';}
+function genChecks(ids,max){return ids.map(i=>`<label class="chk"><input type="checkbox" value="${i}" ${''}>${portrait(i,26)}${seal(G.g[i].f)} ${esc(GD[i].n)} <small style="color:var(--ink3)">統${stat(i,'L')} 武${stat(i,'W')}${GD[i].sk?' 【'+esc(GD[i].sk)+'】':''}</small></label>`).join('')||'<p class="hint">此地沒有人物可隨行，部隊由無名將校率領。</p>';}
 function picked(){return [...$('#sheet').querySelectorAll('#gck input:checked, .gck input:checked')].map(c=>c.value);}
 function oddsText(v){return v>=1.6?['壓倒優勢','#3d6b3a']:v>=1.15?['優勢','#5b7a2a']:v>=0.85?['勢均力敵','#8a6a1a']:v>=0.6?['劣勢','#a8572a']:['極為不利','#a8322a'];}
 async function attackDialog(from,to){
@@ -349,10 +350,10 @@ function drawB(hiMv=[],hiTg=[]){
     const tip=`${TT[c].n}${TT[c].d?'・防禦'+(TT[c].d>0?'+':'')+Math.round(TT[c].d*100)+'%':''}${TT[c].c<99?'・移動消耗'+TT[c].c:''}${TFX[c]?'・'+TFX[c]:''}${isKey?'・【要地】攻方連續佔領兩回合，守軍潰散':''}`;
     const bf=u&&B.buff&&B.buff[u.side]&&B.round<=B.buff[u.side].until?B.buff[u.side]:null;
     const sc=B.scorch&&B.scorch[x+','+y]>=B.round;
-    h+=`<div class="cell ${c}${sc?' scorch':''}${mv?' mv':''}${tg?' tg':''}${isKey?' key':''}" data-x="${x}" data-y="${y}" title="${tip}"><span class="tl">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟',D:'田',B:'橋',G:'門',C:'砲',A:'沙',Z:'崖',O:'塘'}[c])}</span>${isKey?'<i class="kflag" aria-hidden="true"></i>':''}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}${u.boost>1?' charge':''}${bf&&bf.atk?' b-atk':''}${bf&&bf.def?' b-def':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
+    h+=`<div class="cell ${c}${sc?' scorch':''}${mv?' mv':''}${tg?' tg':''}${isKey?' key':''}" data-x="${x}" data-y="${y}" title="${tip}"><span class="tl">${u?'':({P:'',F:'林',H:'丘',M:'山',R:'河',T:'村',W:'城',S:'海',X:'墟',D:'田',B:'橋',G:'門',C:'砲',A:'沙',Z:'崖',O:'塘'}[c])}</span>${isKey?'<i class="kflag" aria-hidden="true"></i>':''}${u?`<div class="unit${u.done&&u.side===B.ps&&!u.ai?' done':''}${u.ai&&u.side===B.ps?' ally':''}${B.sel===u?' sel':''}${u.boost>1?' charge':''}${bf&&bf.atk?' b-atk':''}${bf&&bf.def?' b-def':''}${u.g?' hasface':''}" id="u_${u.id}" style="--uc:${fcol(u.f)}" title="${esc(u.g?GD[u.g].n:UT[u.k].n)}">${u.g?`<span class="uface">${portrait(u.g,30)}</span><span class="ulab">${esc(uLabel(u))}</span>`:esc(uLabel(u))}<div class="hp"><i style="width:${Math.max(4,u.tr/u.max*100)}%"></i></div></div>`:''}</div>`;}
   bd.innerHTML=h;
   $('#bround').textContent=`第 ${B.round} ／ 12 回合・${B.wx}${B.keyHeld?'・要地失守'+B.keyHeld+'/2':''}`;
-  const side=s=>B.u.filter(u=>u.side===s).map(u=>`<div class="ul">${seal(u.f)}${esc(u.g?GD[u.g].n:'無名將校')}<small style="color:var(--ink3)">${UT[u.k].n}${u.ai&&u.side===B.ps?'・盟軍':''}</small><span>${u.tr>0?u.tr.toLocaleString():'潰散'}</span></div>`).join('');
+  const side=s=>B.u.filter(u=>u.side===s).map(u=>`<div class="ul">${u.g?portrait(u.g,22):'<span class="pzph"></span>'}${seal(u.f)}${esc(u.g?GD[u.g].n:'無名將校')}<small style="color:var(--ink3)">${UT[u.k].n}${u.ai&&u.side===B.ps?'・盟軍':''}</small><span>${u.tr>0?u.tr.toLocaleString():'潰散'}</span></div>`).join('');
   const s=B.sel;
   $('#bside').innerHTML=`<div class="card"><b class="brush">攻方・${FACT[B.army.f].n}</b>${side('A')}</div><div class="card"><b class="brush">守方・${FACT[B.df].n}</b>${side('D')}</div>
    ${s?(()=>{const c=B.b[s.y][s.x],fm=fortMul(B,s);return `<div class="card"><b>${esc(s.g?GD[s.g].n:'無名將校')}</b>・${UT[s.k].n}<br>移動${UT[s.k].mv}・射程${rgOf(s,B)}${rgOf(s,B)>UT[s.k].rg?'（高地+1）':''}・攻${UT[s.k].at}・防${UT[s.k].df}<br>所在：${TT[c].n}（地形防禦${TT[c].d>=0?'+':''}${Math.round(TT[c].d*100)}%${fm>1?`、城防+${Math.round((fm-1)*100)}%`:''}${HGT[c]?`、高度${HGT[c]}`:''}）${c==='T'?'<br>村庄補給：每回合回復兵力5%':''}</div>`;})():''}
@@ -526,7 +527,7 @@ $('#bGens').onclick=()=>showGens(G.player);
 function showGens(f){ const ids=GENS.filter(g=>G.g[g.id].f===f&&G.g[g.id].st!=='wait').map(g=>g.id);
   modal(`<h2 class="brush">人物列傳</h2><div class="tabs">${FKEYS.map(k=>`<button data-tf="${k}" class="${k===f?'on':''}">${FACT[k].n}</button>`).join('')}</div>
    <div class="scroll"><table class="tbl"><thead><tr><th>姓名</th><th>統</th><th>武</th><th>智</th><th>望</th><th>忠</th><th>狀態</th></tr></thead><tbody>
-   ${ids.map(id=>{const s=G.g[id],g=GD[id];return `<tr data-g="${id}" style="cursor:pointer"><td><b>${esc(g.n)}</b>${g.sk?' <small>【'+esc(g.sk)+'】</small>':''}</td><td class="n">${stTxt(id,'L')}</td><td class="n">${stTxt(id,'W')}</td><td class="n">${stTxt(id,'I')}</td><td class="n">${stTxt(id,'F')}</td><td class="n">${s.st==='act'?loyTxt(id):''}</td><td>${{act:'在職・'+(s.loc?RG[s.loc].n:''),free:'在野・'+(s.loc?RG[s.loc].n:''),dead:'已故',gone:'離台',march:'行軍',travel:'在途→'+(s.dest?RG[s.dest].n:'')}[s.st]||''}${(s.it||[]).length?' ◆':''}</td></tr>`;}).join('')||'<tr><td colspan="6" class="hint">尚無人物</td></tr>'}
+   ${ids.map(id=>{const s=G.g[id],g=GD[id];return `<tr data-g="${id}" style="cursor:pointer"><td class="gname">${portrait(id,30)}<b>${esc(g.n)}</b>${g.sk?' <small>【'+esc(g.sk)+'】</small>':''}</td><td class="n">${stTxt(id,'L')}</td><td class="n">${stTxt(id,'W')}</td><td class="n">${stTxt(id,'I')}</td><td class="n">${stTxt(id,'F')}</td><td class="n">${s.st==='act'?loyTxt(id):''}</td><td>${{act:'在職・'+(s.loc?RG[s.loc].n:''),free:'在野・'+(s.loc?RG[s.loc].n:''),dead:'已故',gone:'離台',march:'行軍',travel:'在途→'+(s.dest?RG[s.dest].n:'')}[s.st]||''}${(s.it||[]).length?' ◆':''}</td></tr>`;}).join('')||'<tr><td colspan="6" class="hint">尚無人物</td></tr>'}
    </tbody></table></div><p class="hint">點選姓名查看生平。尚未登場的人物不顯示。</p>`);
   $('#sheet').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>showGens(b.dataset.tf));
   $('#sheet').querySelectorAll('[data-g]').forEach(r=>r.onclick=()=>showGen(r.dataset.g,()=>showGens(f))); }
