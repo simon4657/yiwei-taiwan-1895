@@ -98,7 +98,10 @@ function pzDefs(){ if(document.getElementById('pzDefs')) return;
   <radialGradient id="pzShade" cx=".38" cy=".35" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".28"/></radialGradient>
   </defs></svg>`; document.body.appendChild(d.firstChild); }
 
+// 已有繪製頭像（pz/<id>.webp）的人物；其餘以程式繪製
+const PZ_IMG=new Set('__IDS__'.split(','));
 function portrait(id,size,opt){
+  if(PZ_IMG.has(id)&&GD[id]){ const sz=size||48; return `<img class="pz pzimg ${(opt&&opt.cls)||''}" src="${(window.PZ_BASE||'pz/')+id}.webp" width="${sz}" height="${Math.round(sz*1.2)}" alt="${GD[id].n}畫像" loading="lazy" decoding="async">`; }
   const g=GD[id]; if(!g) return ''; if(typeof document!=='undefined'&&document.body&&!document.getElementById('pzDefs')) pzDefs();
   const p=PZ[id]||{cl:{jp:'jpmil',rep:'qing',mil:'militia',abo:'atayal',gen:'merchant'}[g.f],hw:{jp:'kepi',rep:'qinghat',mil:'turban',abo:'woven',gen:'skullcap'}[g.f],fh:'mous',ag:1,fc:'oval'};
   const h=pzHash(id),rv=k=>((h>>>(k*3))%17)/16-.5;              // per-person small variation
